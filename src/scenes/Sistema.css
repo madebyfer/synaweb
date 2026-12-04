@@ -1,0 +1,208 @@
+.sys {
+  position: relative;
+  z-index: var(--z-content);
+  padding: var(--space-10) var(--gutter) var(--space-7);
+  color: var(--ink);
+}
+
+.sys__head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-5);
+  row-gap: var(--space-5);
+  margin-bottom: var(--space-7);
+}
+
+.sys__label {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.sys__title {
+  grid-column: 1 / span 8;
+  font-size: clamp(2rem, 0.9rem + 3.1vw, 4rem);
+}
+.sys__title-line {
+  display: block;
+}
+
+.sys__intro {
+  position: relative;
+  grid-column: 9 / -1;
+  align-self: end;
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+/* Flecha a mano que señala el tablero */
+.sys__arrow {
+  position: absolute;
+  right: 8%;
+  bottom: calc(var(--space-7) * -1 - 0.5rem);
+  width: 3.5rem;
+  height: 3.5rem;
+  --hand-width: 3;
+  --stroke-hand: var(--syna-azul);
+}
+.sys__kbd {
+  color: var(--muted);
+}
+
+/* ---- Escenario ---- */
+.sys__stage {
+  position: relative;
+  height: clamp(520px, 76svh, 820px);
+  border-top: var(--stroke) solid var(--ink);
+  border-bottom: var(--stroke) solid var(--ink);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  /* cuadrícula de papel milimetrado, muy sutil: un tablero de trabajo */
+  background-image:
+    linear-gradient(to right, rgb(29 29 37 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(29 29 37 / 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
+  overflow: hidden;
+}
+
+.sys__links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sys__link {
+  fill: none;
+  stroke: var(--syna-noche);
+  stroke-width: calc(4px - var(--tension, 0) * 2.6px);
+  stroke-linecap: round;
+  transition: stroke var(--dur-base) var(--ease-out);
+}
+.sys__link.is-snapping {
+  stroke: var(--syna-azul);
+}
+.sys__knot {
+  fill: var(--syna-azul);
+}
+
+.is-complete .sys__link {
+  stroke: var(--syna-azul);
+}
+
+.sys__node {
+  --r: var(--node-r, 60px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.sys__node:focus-visible {
+  outline: none;
+}
+.sys__node:focus-visible .sys__node-shape path {
+  stroke-width: 4;
+  stroke-dasharray: 6 6;
+}
+
+.sys__node-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--dur-short) var(--ease-thread);
+}
+.sys__node-shape path {
+  fill: var(--syna-blanco);
+  stroke: var(--syna-noche);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transition: fill var(--dur-base) var(--ease-out);
+}
+
+.sys__node-label {
+  position: relative;
+  max-width: 82%;
+  font-size: clamp(0.8125rem, 0.72rem + 0.35vw, 1.0625rem);
+  line-height: 1.05;
+  text-align: center;
+  color: var(--syna-noche);
+  transition: color var(--dur-base) var(--ease-out);
+}
+
+.sys__node.is-linked .sys__node-shape path {
+  fill: var(--syna-azul);
+  stroke: var(--syna-azul-oscuro);
+}
+.sys__node.is-linked .sys__node-label {
+  color: var(--syna-blanco);
+}
+
+@media (hover: hover) {
+  .sys__node:hover .sys__node-shape {
+    transform: scale(1.06) rotate(-3deg);
+  }
+}
+.sys__node.is-dragging .sys__node-shape {
+  transform: scale(1.1) rotate(4deg);
+}
+.sys__node.is-dragging {
+  z-index: 2;
+}
+
+/* ---- HUD ---- */
+.sys__hud {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+.sys__hud > * {
+  pointer-events: auto;
+}
+
+.sys__status {
+  margin: 0;
+}
+.sys__dot {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  border: var(--stroke) solid currentColor;
+}
+.is-complete .sys__dot {
+  background: currentColor;
+}
+
+@media (max-width: 899px) {
+  .sys__title,
+  .sys__intro {
+    grid-column: 1 / -1;
+  }
+  .sys__stage {
+    height: clamp(560px, 80svh, 720px);
+    background-size: 32px 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .sys__hud {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

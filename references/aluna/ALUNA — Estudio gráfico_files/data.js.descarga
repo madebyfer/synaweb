@@ -1,0 +1,304 @@
+/* Contenido del portfolio. Editá acá textos, orden y datos de cada proyecto.
+   imgs: cantidad de imágenes en assets/proyectos/<slug>/ (01.webp, 02.webp…)
+   cover: número de la imagen de portada · omitir: imágenes que no se muestran
+   logo: archivo en assets/logos-proyectos/ que aparece como cursor · logoAR: proporción ancho/alto del logo (para que todos se vean del mismo tamaño)
+   Espiral y portadas de la grilla: assets/espiral/<slug>-1.webp y <slug>-2.webp (y versiones @2x)
+   anio / cliente / rol: completalos cuando los tengas (si están vacíos no se muestran). */
+window.ALUNA = {
+  contacto: {
+    email: "infoalunadg@gmail.com",
+    whatsapp: "5491134019321",          // formato internacional para el enlace
+    whatsappTexto: "11 3401-9321",
+    instagram: "https://www.instagram.com/alunadg/",
+    behance: "https://www.behance.net/agostinavidela3"
+  },
+  servicios: [
+    { nombre: "Branding", desc: "Creamos identidades visuales que reflejan la esencia de cada marca, construyendo un universo gráfico único, coherente y reconocible." },
+    { nombre: "Redes sociales", desc: "Diseñamos y planificamos contenido visual que conecta con tu audiencia, comunica la personalidad de tu marca y fortalece su presencia digital." },
+    { nombre: "Naming", desc: "Desarrollamos nombres con concepto, personalidad y significado, pensados para transmitir la esencia de tu marca desde la primera palabra." },
+    { nombre: "Flyers", desc: "Diseñamos piezas gráficas creativas y atractivas para comunicar promociones, eventos, lanzamientos o información de manera clara y visual." },
+    { nombre: "Catálogos", desc: "Organizamos y diseñamos catálogos que presentan tus productos o servicios de forma estética, funcional y alineada con tu identidad." },
+    { nombre: "Edición de videos", desc: "Transformamos material audiovisual en contenido dinámico y atractivo, pensado para comunicar, conectar y destacar en plataformas digitales." }
+  ],
+  proyectos: [
+    {
+      slug: "doh", nombre: "DOH!", bajada: "Modern Cookie Lab", imgs: 12, cover: 1,
+      anio: "", cliente: "", rol: "", logo: "doh.svg", logoAR: 1.569,
+      texto: [
+        "DOH! es una marca de cookies estilo New York que combina lo dulce con una identidad visual divertida, moderna y llena de personalidad.",
+        "Su universo gráfico nace de una estética urbana, espontánea y experimental, donde las tipografías protagonistas, los colores vibrantes y las ilustraciones de trazos irregulares construyen una identidad auténtica y reconocible.",
+        "El proyecto busca romper con los códigos tradicionales de la pastelería, creando una marca fresca, atrevida y cercana. Cada elemento visual, desde el packaging hasta las aplicaciones de marca, está pensado para transmitir una experiencia que va más allá de una cookie."
+      ],
+      frase: "Una identidad que no busca pasar desapercibida."
+    },
+    {
+      slug: "morrow", nombre: "MORROW", bajada: "Patisserie & Coffee", imgs: 12, cover: 1,
+      anio: "", cliente: "", rol: "", logo: "morrow.svg", logoAR: 1.846,
+      texto: [
+        "MORROW es una marca de pastelería contemporánea que nace con la intención de transformar los pequeños momentos cotidianos en experiencias especiales. Su universo combina la delicadeza de la pastelería artesanal con una estética sofisticada, cálida y atemporal.",
+        "La identidad visual se construye a partir de un concepto de <strong>lujo silencioso</strong>, donde la simplicidad, la elegancia y la atención al detalle son protagonistas. Una dirección visual minimalista, una tipografía refinada y una paleta de colores profundos y cálidos transmiten exclusividad sin perder cercanía.",
+        "Cada elemento, desde el logotipo hasta el packaging, fue diseñado para construir un universo visual coherente, donde el producto se convierte en el verdadero protagonista."
+      ],
+      frase: "MORROW no busca simplemente vender pastelería, sino crear una experiencia de marca que invite a disfrutar, apreciar los detalles y encontrar belleza en los pequeños placeres."
+    },
+    {
+      slug: "thor", nombre: "THOR", bajada: "The Cool Pet Club", imgs: 8, cover: 1,
+      anio: "", cliente: "", rol: "", logo: "thor.svg", logoAR: 3.154,
+      texto: [
+        "THOR es una marca ficticia de pet shop que nace de la idea de transformar el mundo de los accesorios para perros en una experiencia de estilo, diseño y personalidad. Inspirada en Thor, el perro que le da nombre al proyecto, la marca propone una mirada fresca y contemporánea sobre el universo de las mascotas.",
+        "Bajo el concepto <strong>“The Cool Pet Club”</strong>, THOR busca crear una comunidad para perros y personas que comparten el amor por el diseño, la originalidad y las tendencias. Su identidad combina una estética moderna y divertida con un lenguaje visual cercano, expresivo y lleno de carácter.",
+        "La identidad visual se construye a partir de un logotipo de formas orgánicas e irregulares, acompañado de una paleta cromática suave y versátil, ilustraciones personalizadas y aplicaciones que transmiten una personalidad auténtica."
+      ],
+      frase: "Más que un pet shop, THOR es un universo pensado para perros con personalidad y humanos que disfrutan compartir su estilo con ellos."
+    },
+    {
+      slug: "swan", nombre: "SWAN", bajada: "Pilates Studio", imgs: 9, cover: 1,
+      anio: "", cliente: "", rol: "", logo: "swan.png", logoAR: 0.718,
+      texto: [
+        "<strong>SWAN es una marca de Pilates que nace de la conexión entre movimiento, equilibrio y elegancia.</strong> Inspirada en la fluidez y armonía del cisne, su identidad representa la unión entre fuerza y suavidad, reflejando una forma de entender el bienestar desde la conciencia corporal, el control y la precisión.",
+        "El proyecto se desarrolló bajo una dirección visual minimalista, sofisticada y contemporánea, buscando transmitir una sensación de calma y equilibrio en cada detalle.",
+        "La identidad combina una tipografía elegante, un isotipo inspirado en la figura del cisne y una paleta de tonos azules suaves y neutros que refuerzan su personalidad serena y refinada."
+      ],
+      frase: "Una identidad visual delicada pero con carácter, donde cada elemento refleja la armonía entre cuerpo y mente."
+    },
+    {
+      slug: "mocha", nombre: "mǒchá", bajada: "The Daily Ritual", imgs: 13, cover: 12,
+      anio: "", cliente: "", rol: "", logo: "mocha.svg", logoAR: 3.113,
+      texto: [
+        "mǒchá es una marca de matcha que reinterpreta la tradición japonesa desde una mirada fresca, contemporánea y editorial. Nace de la idea de transformar la preparación y el consumo del matcha en un pequeño ritual cotidiano, invitando a disfrutar de los momentos simples.",
+        "Su identidad visual combina referencias a la cultura japonesa, ilustraciones de inspiración artesanal y una composición gráfica editorial. La tipografía, los colores y los elementos visuales construyen un universo que equilibra tradición y modernidad, con una personalidad joven, natural y auténtica."
+      ],
+      frase: "Bajo el concepto The Daily Ritual, mǒchá convierte una pausa cotidiana en una experiencia especial."
+    },
+    {
+      slug: "seventeen17", nombre: "SEVENTEEN17", bajada: "Jewelry for a different world", imgs: 17, cover: 1,
+      anio: "", cliente: "", rol: "", logo: "seventeen17.png", logoAR: 1.732,
+      texto: [
+        "SEVENTEEN17 es una marca de joyería de autor que nace de la experimentación, la libertad creativa y la búsqueda de lo inesperado. Cada pieza es una expresión de identidad, donde las formas imperfectas, las texturas y los detalles artesanales se convierten en protagonistas.",
+        "Su identidad visual combina una estética experimental, urbana y surrealista, alejándose de los códigos tradicionales de la joyería. El universo gráfico juega con contrastes, composiciones poco convencionales y una paleta donde los tonos metálicos conviven con el amarillo pastel como color distintivo."
+      ],
+      frase: "Una identidad joven, irreverente y auténtica que celebra lo diferente y transforma lo cotidiano en algo extraordinario."
+    },
+    {
+      slug: "moka", nombre: "MOKA", bajada: "Coffee & Bakery", imgs: 9, cover: 1,
+      anio: "", cliente: "", rol: "", logo: "moka.svg", logoAR: 2.814,
+      texto: [
+        "MOKA es una cafetería que combina el amor por el café, la pastelería y los pequeños momentos cotidianos. Una marca cálida, divertida y cercana, que busca transformar una experiencia simple en algo especial.",
+        "Su identidad visual gira alrededor de un personaje muy particular: un perrito que se convierte en el protagonista de la marca, aportando personalidad, simpatía y un carácter reconocible.",
+        "A través de una paleta de colores cálidos, ilustraciones expresivas y un sistema gráfico versátil, MOKA construye un universo visual que se extiende desde el packaging hasta cada detalle de la experiencia."
+      ],
+      frase: "Una identidad fresca, auténtica y memorable, donde el diseño y la personalidad conviven en cada elemento."
+    },
+    {
+      slug: "pulp-paris", nombre: "PULP PARIS IX", bajada: "Brand Identity", imgs: 20, cover: 1,
+      anio: "", cliente: "", rol: "", logo: "pulp-paris.png", logoAR: 2.82,
+      texto: [
+        "PULP es una cafetería y espacio de <em>all day brunch</em> ubicado en París, cuya identidad visual combina la elegancia clásica con una estética contemporánea y editorial.",
+        "El proyecto se desarrolló con el objetivo de crear una marca sofisticada, cálida y reconocible. A través de una tipografía serif, una paleta de tonos borgoña, crema y marrones, y elementos gráficos inspirados en el café, la pastelería y las frutas, se construyó un universo visual con personalidad propia.",
+        "La identidad se extiende a logotipos, ilustraciones, patrones, packaging, menú y redes sociales, creando un sistema gráfico versátil y coherente que transmite la esencia de PULP en cada punto de contacto."
+      ],
+      frase: ""
+    },
+    {
+      slug: "pausa", nombre: "PAUSA", bajada: "Cafetería", imgs: 10, cover: 6,
+      anio: "", cliente: "", rol: "", logo: "pausa.svg", logoAR: 0.82,
+      texto: [
+        "PAUSA nace de una idea simple: encontrar un momento para detenerse, desconectar de la rutina y disfrutar de las pequeñas cosas.",
+        "Una cafetería que transforma lo cotidiano en una experiencia cálida, cercana y relajada, donde el café se convierte en la excusa perfecta para bajar un cambio.",
+        "Su identidad visual combina una tipografía de carácter orgánico, ilustraciones con personalidad y una paleta de colores suaves que transmiten tranquilidad y cercanía. Cada elemento fue pensado para construir un universo visual amigable, auténtico y reconocible."
+      ],
+      frase: "PAUSA es mucho más que una cafetería: es una invitación a disfrutar del momento, sin apuro."
+    },
+    {
+      slug: "nua", nombre: "NUA", bajada: "Skincare", imgs: 13, cover: 1, omitir: [8, 10, 12],
+      anio: "", cliente: "", rol: "", logo: "nua.svg", logoAR: 2.619,
+      texto: [
+        "NUA es una marca de skincare que nace de la idea de volver a lo esencial: la piel en su estado más natural, auténtico y real.",
+        "Inspirada en el concepto <em>nude</em>, su identidad visual explora una paleta de tonos cálidos y neutros que evocan los diferentes matices de la piel. A través de una estética minimalista, orgánica y sofisticada, NUA busca transmitir una belleza sin artificios, donde las texturas, las imperfecciones y la naturalidad se convierten en protagonistas.",
+        "La marca propone transformar el cuidado de la piel en un ritual cotidiano, simple y consciente. Su universo visual combina tipografía delicada, packaging minimalista y una dirección fotográfica editorial que celebra la piel real."
+      ],
+      frase: "NUA es una invitación a conectar con lo natural, encontrar belleza en lo simple y cuidar lo esencial."
+    },
+    {
+      slug: "gb-odontologia", nombre: "GB ODONTOLOGÍA", bajada: "Cada sonrisa cuenta una historia", imgs: 11, cover: 0, omitir: [1], galeria: "archivo",
+      anio: "", cliente: "", rol: "", logo: "gb-odontologia.svg", logoAR: 0.691,
+      texto: [
+        "Detrás de cada sonrisa existe confianza, cuidado y bienestar. Bajo esta premisa nace la identidad visual de GB Odontología General, una marca diseñada para reflejar profesionalismo y cercanía a través de un lenguaje gráfico claro y moderno.",
+        "El símbolo principal surge de la fusión estratégica de las letras B y G con la representación simplificada de un diente. Esta síntesis visual da vida a un isotipo distintivo que resume la esencia de la marca: atención especializada, precisión y compromiso con cada paciente."
+      ],
+      frase: "Más que un logotipo, un sistema visual que proyecta confianza y transforma la experiencia odontológica en una identidad memorable."
+    },
+    {
+      slug: "somos-fans", nombre: "SOMOS FANS", bajada: "Tecnología LED", imgs: 12, cover: 1, video: "assets/proyectos/somos-fans/video.mp4",
+      anio: "", cliente: "", rol: "", logo: "somos-fans.svg", logoAR: 2.548,
+      texto: [
+        "Somos FANS es una marca especializada en la comercialización de productos innovadores y tecnología LED para comercios, vehículos y uso cotidiano. Su propuesta busca acercar soluciones modernas, funcionales y accesibles que permitan a las personas y negocios destacarse a través de la tecnología.",
+        "El desafío consistió en desarrollar una identidad visual sólida y contemporánea que transmitiera innovación, confianza y dinamismo, a través de una estética moderna, una paleta de alto contraste y recursos gráficos inspirados en la conectividad y el movimiento."
+      ],
+      frase: ""
+    },
+    {
+      slug: "smart-rider", nombre: "SMART RIDER", bajada: "Higienización de cascos", imgs: 13, cover: 0, galeria: "archivo",
+      anio: "", cliente: "", rol: "", logo: "smart-rider-iso.svg", logoAR: 1.127,
+      texto: [
+        "Smart Rider nace para transformar la forma en que los motociclistas cuidan y mantienen su casco. A través de tecnología, autoservicio y procesos eficientes, propone una solución de higiene profesional que se adapta al ritmo de vida de quienes están constantemente en movimiento.",
+        "El logotipo combina una tipografía geométrica y tecnológica con una intervención en la letra “e”, que incorpora un destello como referencia al proceso de limpieza y renovación del casco. Su construcción, junto a una paleta de violetas con acentos lima, transmite tecnología, innovación y rapidez, los atributos centrales de la marca."
+      ],
+      frase: ""
+    },
+    {
+      slug: "gula", nombre: "GULA", bajada: "Smash Burgers", imgs: 12, cover: 0,
+      anio: "", cliente: "", rol: "", logo: "gula.svg", logoAR: 1.475,
+      texto: [
+        "Gula es una hamburguesería de smash burgers que celebra el placer de comer sin culpa. Su nombre juega con el pecado capital para convertirlo en una invitación: disfrutar, compartir y darse un gusto.",
+        "La identidad se construye a partir de un logotipo script de trazo vintage, una paleta de rojos y rosas intensos y un universo inspirado en los diners clásicos. Desde el cartel y el toldo hasta el packaging, los uniformes y la vía pública, cada pieza transmite una marca cálida, divertida y con mucha personalidad: just burgers, good times & a little bit of Gula."
+      ],
+      frase: ""
+    }
+  ]
+};
+
+/* Proyectos destacados del inicio: cuáles se muestran, en qué orden y con qué texto
+   (slug = el del proyecto de arriba; nombre y bajada = lo que se lee en la portada) */
+window.ALUNA.destacados = [
+  { slug: "nua", nombre: "NUA", bajada: "Skincare" },
+  { slug: "pausa", nombre: "PAUSA", bajada: "Coffee Shop" },
+  { slug: "pulp-paris", nombre: "PULP", bajada: "Waffles & Fruits" },
+  { slug: "moka", nombre: "MOKA", bajada: "Coffee & Bakery" },
+  { slug: "seventeen17", nombre: "SEVENTEEN17", bajada: "Jewelry" },
+  { slug: "mocha", nombre: "MǑCHÁ", bajada: "Matcha" },
+  { slug: "thor", nombre: "THOR", bajada: "Pet Shop" },
+  { slug: "morrow", nombre: "MORROW", bajada: "Patisserie & Coffee" },
+  { slug: "doh", nombre: "DŌH!", bajada: "Modern Cookie Lab" }
+];
+
+/* Ficha de cada proyecto (página Proyectos y página de cada proyecto)
+   rubro: agrupa y ordena los proyectos · servicios: etiquetas · proceso: El desafío / El concepto / El sistema */
+window.ALUNA.rubros = ["Gastronomía", "Belleza", "Bienestar", "Moda y accesorios", "Mascotas", "Salud", "Tecnología"];
+window.ALUNA.fichas = {
+  "doh": { rubro: "Gastronomía", servicios: ["Branding", "Packaging"], proceso: [
+    "Romper con los códigos tradicionales de la pastelería y crear una marca de cookies fresca, atrevida y cercana.",
+    "Una estética urbana, espontánea y experimental, inspirada en las cookies estilo New York.",
+    "Tipografías protagonistas, colores vibrantes e ilustraciones de trazos irregulares, del packaging a cada aplicación de marca."] },
+  "morrow": { rubro: "Gastronomía", servicios: ["Branding", "Packaging"], proceso: [
+    "Transformar los pequeños momentos cotidianos en experiencias especiales a través de la pastelería contemporánea.",
+    "<strong>Lujo silencioso</strong>: la simplicidad, la elegancia y la atención al detalle como protagonistas.",
+    "Una dirección visual minimalista, tipografía refinada y una paleta de colores profundos y cálidos, del logotipo al packaging."] },
+  "thor": { rubro: "Mascotas", servicios: ["Branding"], proceso: [
+    "Transformar el mundo de los accesorios para perros en una experiencia de estilo, diseño y personalidad.",
+    "<strong>The Cool Pet Club</strong>: una comunidad para perros y personas que comparten el amor por el diseño y las tendencias.",
+    "Un logotipo de formas orgánicas e irregulares, una paleta suave y versátil e ilustraciones personalizadas."] },
+  "swan": { rubro: "Bienestar", servicios: ["Branding"], proceso: [
+    "Reflejar una forma de entender el bienestar desde la conciencia corporal, el control y la precisión.",
+    "La fluidez y la armonía del cisne: la unión entre <strong>fuerza y suavidad</strong>.",
+    "Una tipografía elegante, un isotipo inspirado en el cisne y una paleta de azules suaves y neutros."] },
+  "mocha": { rubro: "Gastronomía", servicios: ["Branding", "Packaging"], proceso: [
+    "Reinterpretar la tradición japonesa del matcha desde una mirada fresca, contemporánea y editorial.",
+    "<strong>The Daily Ritual</strong>: convertir una pausa cotidiana en una experiencia especial.",
+    "Referencias a la cultura japonesa, ilustraciones de inspiración artesanal y una composición gráfica editorial."] },
+  "seventeen17": { rubro: "Moda y accesorios", servicios: ["Branding"], proceso: [
+    "Alejarse de los códigos tradicionales de la joyería para una marca de autor que celebra lo diferente.",
+    "La experimentación y la búsqueda de lo inesperado: formas imperfectas, texturas y detalles artesanales.",
+    "Una estética experimental, urbana y surrealista, con tonos metálicos y el amarillo pastel como color distintivo."] },
+  "moka": { rubro: "Gastronomía", servicios: ["Branding", "Packaging"], proceso: [
+    "Transformar una experiencia simple como un café en algo especial, cálido y cercano.",
+    "Un perrito como protagonista de la marca, que aporta personalidad, simpatía y un carácter reconocible.",
+    "Colores cálidos, ilustraciones expresivas y un sistema gráfico versátil que va del packaging a cada detalle."] },
+  "pulp-paris": { rubro: "Gastronomía", servicios: ["Branding", "Packaging", "Redes sociales"], proceso: [
+    "Crear una marca sofisticada, cálida y reconocible para un espacio de <em>all day brunch</em> en París.",
+    "La elegancia clásica en diálogo con una estética contemporánea y editorial.",
+    "Tipografía serif, tonos borgoña, crema y marrones, y elementos gráficos inspirados en el café, la pastelería y las frutas."] },
+  "pausa": { rubro: "Gastronomía", servicios: ["Branding"], proceso: [
+    "Construir una cafetería que invite a detenerse y desconectar de la rutina.",
+    "Encontrar un momento para disfrutar de las pequeñas cosas, <strong>sin apuro</strong>.",
+    "Una tipografía de carácter orgánico, ilustraciones con personalidad y una paleta de colores suaves."] },
+  "nua": { rubro: "Belleza", servicios: ["Branding", "Packaging"], proceso: [
+    "Volver a lo esencial: la piel en su estado más natural, auténtico y real.",
+    "<strong>Nude</strong>: una belleza sin artificios, donde las texturas y las imperfecciones son protagonistas.",
+    "Tonos cálidos y neutros, tipografía delicada, packaging minimalista y una dirección fotográfica editorial."] },
+  "gb-odontologia": { rubro: "Salud", servicios: ["Branding", "Redes sociales"], proceso: [
+    "Reflejar profesionalismo y cercanía en una marca odontológica, con un lenguaje gráfico claro y moderno.",
+    "<strong>Cada sonrisa cuenta una historia</strong>: confianza, cuidado y bienestar.",
+    "Un isotipo que fusiona las letras B y G con la representación simplificada de un diente."] },
+  "smart-rider": { rubro: "Tecnología", servicios: ["Branding", "Redes sociales"], proceso: [] },
+  "gula": { rubro: "Gastronomía", servicios: ["Branding", "Packaging"], proceso: [] },
+  "somos-fans": { rubro: "Tecnología", servicios: ["Branding", "Redes sociales"], proceso: [
+    "Desarrollar una identidad sólida y contemporánea que transmita innovación, confianza y dinamismo.",
+    "Acercar soluciones modernas que permitan a personas y negocios destacarse a través de la tecnología.",
+    "Una paleta de alto contraste y recursos gráficos inspirados en la conectividad y el movimiento."] }
+};
+// Proyectos que tienen portada horizontal (assets/proyectos/<slug>/portada.webp, 2880×1620): se usa en compu
+window.ALUNA.portadas = ["doh", "morrow", "thor", "swan", "mocha", "nua", "pulp-paris", "gb-odontologia", "seventeen17", "pausa", "moka", "somos-fans", "smart-rider", "gula"];
+// Proyectos con portada vertical propia para el celular (assets/proyectos/<slug>/portada-m.webp, 1125×2000)
+window.ALUNA.portadasM = ["seventeen17", "gb-odontologia", "somos-fans", "pulp-paris", "smart-rider", "gula"];
+window.ALUNA.proyectos.forEach((p) => Object.assign(p, window.ALUNA.fichas[p.slug] || {}));
+
+/* Ayudas compartidas */
+// Versión de las imágenes: subila cuando reemplaces fotos con el mismo nombre, así los celulares no muestran las viejas guardadas
+window.ALUNA.imgV = "3";
+window.ALUNA.img = (p, n, small) => `assets/proyectos/${p.slug}/${String(n).padStart(2, "0")}${small ? "-s" : ""}.webp?v=${window.ALUNA.imgV}`;
+window.ALUNA.lista = (p) => {
+  const out = [];
+  for (let i = 1; i <= p.imgs; i++) if (i !== p.cover && !(p.omitir || []).includes(i)) out.push(i);
+  return out;
+};
+window.ALUNA.espiral = (p, n, x2) => `assets/espiral/${p.slug}-${n}${x2 ? "@2x" : ""}.webp`;
+
+/* Redes sociales, videos y testimonios.
+   Publicaciones (4:5): assets/redes/publicaciones/  · Historias (9:16): assets/redes/historias/
+   Videos (mp4, verticales 9:16): assets/videos/  (poster: imagen de portada opcional)
+   Mientras estén vacías, la web muestra espacios de ejemplo. */
+window.ALUNA.redes = {
+  // Color del borde de las placas de cada marca
+  colores: { "GB Odontología": "#1F7C8C", "Somos Fans": "#F26522", "PULP": "#6D1F2B", "Smart Rider": "#583F8A" },
+  // Publicación simple: { src, marca } · Carrusel: { carrusel: [imagen1, imagen2, ...], marca, cuenta }
+  publicaciones: [
+    { src: "assets/redes/publicaciones/gb-1.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/pulp-1.webp", marca: "PULP" },
+    { carrusel: ["assets/redes/publicaciones/fans-carrusel-1.webp", "assets/redes/publicaciones/fans-carrusel-2.webp", "assets/redes/publicaciones/fans-carrusel-3.webp"], marca: "Somos Fans", cuenta: "somosfansarg" },
+    { src: "assets/redes/publicaciones/gb-2.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/fans-1.webp", marca: "Somos Fans" },
+    { src: "assets/redes/publicaciones/pulp-2.webp", marca: "PULP" },
+    { src: "assets/redes/publicaciones/gb-3.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/gb-4.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/pulp-3.webp", marca: "PULP" },
+    { src: "assets/redes/publicaciones/gb-5.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/fans-2.webp", marca: "Somos Fans" },
+    { src: "assets/redes/publicaciones/gb-6.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/pulp-4.webp", marca: "PULP" },
+    { src: "assets/redes/publicaciones/gb-7.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/gb-8.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/gb-9.webp", marca: "GB Odontología" },
+    { src: "assets/redes/publicaciones/smart-1.webp", marca: "Smart Rider" },
+    { src: "assets/redes/publicaciones/smart-2.webp", marca: "Smart Rider" },
+    { src: "assets/redes/publicaciones/smart-3.webp", marca: "Smart Rider" },
+    { src: "assets/redes/publicaciones/smart-4.webp", marca: "Smart Rider" },
+    { src: "assets/redes/publicaciones/smart-5.webp", marca: "Smart Rider" },
+  ],
+  historias: [
+    { src: "assets/redes/historias/h-1.webp", marca: "GB Odontología" },
+    { src: "assets/redes/historias/h-2.webp", marca: "GB Odontología" },
+    { src: "assets/redes/historias/h-3.webp", marca: "GB Odontología" },
+    { src: "assets/redes/historias/h-4.webp", marca: "GB Odontología" },
+    { src: "assets/redes/historias/smart-h-1.webp", marca: "Smart Rider" },
+    { src: "assets/redes/historias/smart-h-2.webp", marca: "Smart Rider" },
+    { src: "assets/redes/historias/smart-h-3.webp", marca: "Smart Rider" }
+  ]
+};
+window.ALUNA.videos = [
+  { src: "assets/videos/gb-1.mp4", poster: "assets/videos/gb-1.webp", titulo: "Presentación", marca: "GB Odontología" },
+  { src: "assets/videos/gb-2.mp4", poster: "assets/videos/gb-2.webp", titulo: "Prevención", marca: "GB Odontología" },
+  { src: "assets/videos/gb-3.mp4", poster: "assets/videos/gb-3.webp", titulo: "Blanqueamiento", marca: "GB Odontología" },
+  { src: "assets/videos/gb-4.mp4", poster: "assets/videos/gb-4.webp", titulo: "Turnos libres · Animación", marca: "GB Odontología" },
+  { src: "assets/videos/totallook-1.mp4", poster: "assets/videos/totallook-1.webp", titulo: "Inauguración", marca: "Total Look" },
+  { src: "assets/videos/totallook-2.mp4", poster: "assets/videos/totallook-2.webp", titulo: "Invitación · Animación", marca: "Total Look" },
+  { src: "assets/videos/totallook-3.mp4", poster: "assets/videos/totallook-3.webp", titulo: "Nuevos básicos", marca: "Total Look" },
+  { src: "assets/videos/totallook-4.mp4", poster: "assets/videos/totallook-4.webp", titulo: "Save the date · Animación", marca: "Total Look" }
+];
+// Testimonios reales de clientes (nombre es opcional)
+window.ALUNA.testimonios = [
+  { texto: "I love it, thank you so much!", nombre: "", marca: "PULP" },
+  { texto: "Agos, nos encantó el trabajo! De verdad superó las expectativas que teníamos y estamos muy felices. Estamos muy agradecidos con tu responsabilidad y profesionalismo, vamos a seguir trabajando juntos!", nombre: "", marca: "Smart Rider" },
+  { texto: "Agos necesito volver a felicitarte por tu trabajo!", nombre: "", marca: "Total Look" },
+  { texto: "Naaaaaa un espectáculo. Posta impresionante, no lo puedo creer.", nombre: "", marca: "GB Odontología General" }
+];

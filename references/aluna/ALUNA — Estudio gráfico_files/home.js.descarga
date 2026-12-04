@@ -1,0 +1,406 @@
+/* Página de inicio: intro del logo, espiral de proyectos, mensajes, acerca de, servicios y lista de proyectos. */
+(() => {
+  const D = window.ALUNA, P = D.proyectos, reduce = D.reduce;
+  gsap.registerPlugin(ScrollTrigger);
+  const $ = (s) => document.querySelector(s);
+
+  /* Divide el texto en letras (respetando <em>, <br>) */
+  const splitChars = (el) => {
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((word) => {
+            if (!word) return;
+            if (/^\s+$/.test(word)) { frag.append(" "); return; }
+            const w = document.createElement("span");
+            w.style.display = "inline-block"; w.style.whiteSpace = "nowrap";
+            [...word].forEach((c) => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; w.append(s); });
+            frag.append(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
+      });
+    };
+    walk(el);
+    return el.querySelectorAll(".ch");
+  };
+
+  /* ---------- Espiral de proyectos ---------- */
+  const helix = $("#helix");
+  const cardsData = [];
+  // la espiral muestra los 12 proyectos originales (Smart Rider y Gula quedan afuera, pero siguen en el resto de la web)
+  const fueraDeEspiral = ["smart-rider", "gula"];
+  P.filter((p) => !fueraDeEspiral.includes(p.slug)).forEach((p) => { cardsData.push({ p, n: 1 }); cardsData.push({ p, n: 2 }); });
+  // Mezcla fija para alternar proyectos
+  const order = cardsData.map((c, i) => ({ c, k: (i * 7) % cardsData.length })).sort((a, b) => a.k - b.k).map((o) => o.c);
+  const N = order.length;
+  // siempre 2 vueltas justas, tenga los proyectos que tenga: así al dar la vuelta
+  // ninguna tarjeta cae encima de otra (antes estaba fijo en 12 por vuelta y con más proyectos se pisaban)
+  const STEP_A = 720 / N;
+  const cards = order.map(({ p, n }) => {
+    const a = document.createElement("a");
+    a.className = "helix__card";
+    a.href = `proyecto.html?p=${p.slug}`;
+    a.setAttribute("aria-label", `${p.nombre}, ${p.bajada}`);
+    a.tabIndex = -1;
+    a.innerHTML = `<img src="${D.espiral(p, n)}" alt="" loading="eager" decoding="async">`;
+    helix.append(a);
+    return a;
+  });
+
+  let cw, R, stepY, total;
+  const measure = () => {
+    cw = Math.max(96, Math.min(170, innerWidth * .11));
+    R = cw * (innerWidth < 700 ? 2.1 : 3.1);
+    stepY = Math.max(cw * .3, innerHeight * 1.5 / N);
+    total = stepY * N;
+    helix.style.setProperty("--cw", `${cw}px`);
+    cards.forEach((c) => c.style.setProperty("--cw", `${cw}px`));
+  };
+  measure(); addEventListener("resize", measure);
+
+  let rot = 0, vel = 0, lastY = scrollY, lastT = performance.now(), heroVisible = true;
+  const renderHelix = (t) => {
+    const dt = Math.min(64, t - lastT) / 1000; lastT = t;
+    const dy = scrollY - lastY; lastY = scrollY;
+    vel += dy * .06; vel *= .92;
+    if (!reduce) rot += dt * 9 + vel;
+    if (heroVisible) {
+      const shift = (rot / STEP_A) * stepY;
+      for (let i = 0; i < N; i++) {
+        let y = (i * stepY - shift) % total; if (y < 0) y += total;
+        y -= total / 2;
+        const ang = i * STEP_A + rot;
+        const face = (Math.cos(ang * Math.PI / 180) + 1) / 2; // 1 adelante, 0 atrás
+        const edge = 1 - Math.min(1, Math.max(0, (Math.abs(y) - total * .32) / (total * .18)));
+        const el = cards[i];
+        el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotateY(${ang.toFixed(2)}deg) translateZ(${R.toFixed(0)}px)`;
+        el.style.opacity = (edge * (.25 + .75 * face)).toFixed(3);
+        el.style.filter = `brightness(${(.35 + .65 * face).toFixed(2)})`;
+        el.style.pointerEvents = face > .7 ? "auto" : "none";
+      }
+      helix.style.transform = `rotateX(-6deg) rotateZ(-4deg)`;
+    }
+    requestAnimationFrame(renderHelix);
+  };
+  requestAnimationFrame(renderHelix);
+  new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe($("#inicio"));
+
+  // La espiral se aleja al bajar
+  if (!reduce) gsap.to(".helix-stage", { scale: .8, opacity: .25, ease: "none", scrollTrigger: { trigger: "#inicio", start: "top top", end: "bottom top", scrub: true } });
+
+  /* ---------- Mensajes del inicio ---------- */
+  const lines = [...document.querySelectorAll(".hero__line")];
+  const playMessages = () => {
+    if (reduce) { gsap.set(lines[lines.length - 1], { opacity: 1 }); return; }
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: .4 });
+    lines.forEach((l) => {
+      const ch = splitChars(l);
+      gsap.set(l, { opacity: 1 });
+      gsap.set(ch, { yPercent: 110, opacity: 0, rotate: 6 });
+      tl.to(ch, { yPercent: 0, opacity: 1, rotate: 0, duration: .7, stagger: .018, ease: "power3.out" })
+        .to(ch, { yPercent: -90, opacity: 0, duration: .45, stagger: .01, ease: "power2.in" }, "+=1.5");
+    });
+  };
+
+  /* ---------- Intro: un trazo entra volando desde el costado y escribe la A ----------
+     1) Un trazo corto (como una lapicera) viaja por una curva desde la izquierda.
+     2) Al llegar al pie de la A, sigue de largo escribiendo la letra (una máscara
+        descubre la A rellena por donde pasa la lapicera).
+     3) Rebota, la pantalla sube llevándose la A y aparece la espiral. */
+  const intro = $("#intro"), introLogo = $("#introLogo"), count = $("#introCount");
+  const L = window.ALUNA_LOGO;
+  const ENTRY = "M -780 190 C -560 70, -430 540, -210 478 C -40 430, 10 250, 140 300 C 232 336, 214 520, 284 488 C 293 483, 298 452, 302 436";
+  const PEN = "M 299 446 L 330 352 L 361 258 C 375 204, 402 182, 430 182 C 458 182, 480 202, 490 224 C 516 266, 538 310, 538 354 C 538 398, 520 420, 497 420 C 470 420, 450 392, 450 338 C 450 292, 468 254, 490 224 L 519 156";
+  // El remate de arriba a la derecha se cruza con el arco: se dibuja aparte, al final,
+  // para que no asome antes de tiempo.
+  // TIP_HIDE: el remate exacto (su base coincide con el borde del arco, así no le come ningún pedazo)
+  // TIP: lo mismo apenas más grande hacia el arco, para que al dibujarse no quede una línea de unión
+  const TIP_HIDE = "M 476.80,184.80 L 479.03,188.15 C 484.40,194.10 499.00,205.60 503.90,211.90 L 506.07,213.97 L 527.76,173.22 L 491.13,157.94 Z";
+  const TIP = "475.82,187.16 491.13,157.94 527.76,173.22 505.03,215.06";
+  const TAIL = "M 490 224 L 519 156";
+  // Cruce del bucle: la subida final pasa por debajo del arco. Esa zona se oculta en la primera pasada
+  // (su borde de arriba es justo el borde del arco) y se descubre recién cuando la lapicera sube por ahí.
+  const CROSS_HIDE = "M 452.10,207.90 Q 486.80,238.50 489.79,243.45 L 484,262 L 476,305 L 428,305 L 440,232 Z";
+  const RET = "M 450 338 C 450 292, 468 254, 490 224";
+  const PRE = "M 299 446 L 330 352 L 361 258 C 375 204, 402 182, 430 182 C 458 182, 480 202, 490 224 C 516 266, 538 310, 538 354 C 538 398, 520 420, 497 420 C 470 420, 450 392, 450 338";
+  introLogo.innerHTML = `
+    <defs>
+      <mask id="isoPen" maskUnits="userSpaceOnUse" x="250" y="120" width="360" height="350">
+        <path id="isoPenPath" d="${PEN}" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="butt" stroke-linejoin="round"/>
+        <path d="${TIP_HIDE}" fill="#000"/>
+        <path d="${CROSS_HIDE}" fill="#000"/>
+        <path id="isoRetPath" d="${RET}" fill="none" stroke="#fff" stroke-width="80" stroke-linecap="butt"/>
+        <path id="isoPrePath" d="${PRE}" fill="none" stroke="none"/>
+      </mask>
+      <mask id="isoTail" maskUnits="userSpaceOnUse" x="250" y="120" width="360" height="350">
+        <path id="isoTailPath" d="${TAIL}" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="butt"/>
+      </mask>
+      <clipPath id="isoTip"><polygon points="${TIP}"/></clipPath>
+    </defs>
+    <path class="iso-fill" id="isoMain" d="${L.iso}" mask="url(#isoPen)"/>
+    <g clip-path="url(#isoTip)"><path class="iso-fill" d="${L.iso}" mask="url(#isoTail)"/></g>
+    <path id="isoWorm" d="${ENTRY}" fill="none" stroke="#EDCCD6" stroke-width="40" stroke-linecap="round"/>`;
+  const isoMain = introLogo.querySelector("#isoMain");
+  const retP = introLogo.querySelector("#isoRetPath");
+  const Lret = retP.getTotalLength(), Lpre = introLogo.querySelector("#isoPrePath").getTotalLength();
+  const pen = introLogo.querySelector("#isoPenPath"), worm = introLogo.querySelector("#isoWorm"), tailP = introLogo.querySelector("#isoTailPath");
+  const Lp = pen.getTotalLength(), Le = worm.getTotalLength(), SEG = 150, Lt = tailP.getTotalLength();
+  const drawPen = (u) => {
+    // trazo volador: el tramo [u - SEG, u] del recorrido de entrada
+    const tail = Math.max(0, u - SEG), head = Math.min(u, Le);
+    if (head <= tail) worm.style.opacity = 0;
+    else { worm.style.opacity = 1; worm.style.strokeDasharray = `${head - tail} ${Le + 20}`; worm.style.strokeDashoffset = -tail; }
+    // la letra se escribe a partir de que la lapicera llega al pie
+    // (puntas rectas y nada visible hasta que la lapicera llega: así no aparecen pedazos antes de tiempo)
+    const drawn = Math.max(0, Math.min(Lp, u - Le));
+    pen.style.visibility = drawn > .5 ? "visible" : "hidden";
+    pen.style.strokeDasharray = `${drawn} ${Lp + 20}`;
+    const dr = Math.max(0, Math.min(Lret, drawn - Lpre));
+    retP.style.visibility = dr > .5 ? "visible" : "hidden";
+    retP.style.strokeDasharray = `${dr} ${Lret + 20}`;
+    // al terminar se muestra la letra completa, sin máscaras
+    if (drawn >= Lp - .5) isoMain.removeAttribute("mask"); else isoMain.setAttribute("mask", "url(#isoPen)");
+    const dt = Math.max(0, drawn - (Lp - Lt));
+    tailP.style.visibility = dt > .5 ? "visible" : "hidden";
+    tailP.style.strokeDasharray = `${dt} ${Lt + 20}`;
+  };
+  drawPen(0);
+
+  let seen = false;
+  try { seen = sessionStorage.getItem("aluna-intro") === "1"; } catch (e) {}
+
+  const finishIntro = () => {
+    document.body.classList.remove("is-loading");
+    intro.remove();
+    playMessages();
+    ScrollTrigger.refresh();
+  };
+
+  if (reduce || D.langSwitch) finishIntro();
+  else {
+    const c = { v: 0 };
+    const sp = seen ? .45 : 1;
+    const tl = gsap.timeline({ onComplete: finishIntro });
+    const pos = { u: 0 };
+    tl.to(c, { v: 100, duration: 2.6 * sp, ease: "power2.inOut", onUpdate: () => (count.textContent = String(Math.round(c.v)).padStart(3, "0")) }, 0)
+      // 1 y 2. la lapicera entra volando y escribe la A
+      .to(pos, { u: Le + Lp, duration: 2.3 * sp, ease: "power1.inOut", onUpdate: () => drawPen(pos.u) }, .15)
+      // rebote al terminar
+      .to(introLogo, { scaleY: .9, scaleX: 1.06, transformOrigin: "50% 100%", duration: .16, ease: "power2.in" })
+      .to(introLogo, { scaleY: 1.05, scaleX: .97, y: -18, duration: .22, ease: "power2.out" })
+      .to(introLogo, { scaleY: 1, scaleX: 1, y: 0, duration: .4, ease: "bounce.out" })
+      // 3. la pantalla sube y se lleva la A; aparece la espiral
+      .to(intro, { yPercent: -100, duration: 1.15, ease: "power4.inOut" }, "+=.2")
+      .to(introLogo, { y: -60, duration: 1.15, ease: "power4.inOut" }, "<")
+      .from(".helix-stage", { scale: 1.35, yPercent: 12, duration: 1.7, ease: "power3.out" }, "-=.75")
+      .add(() => D.navIn(), "-=1.1");
+    gsap.set("#nav", { opacity: 0 });
+    $("#introSkip").addEventListener("click", () => tl.progress(1));
+    try { sessionStorage.setItem("aluna-intro", "1"); } catch (e) {}
+  }
+
+  /* ---------- Acerca de: palabras que se encienden + stickers ---------- */
+  const about = $("#aboutText");
+  // [texto, rotación, posición] — cada sticker en un lugar distinto del párrafo
+  const stickers = {
+    aluna: [t("Pensamiento creativo"), -7, "top:-42%;left:-30%"],
+    forma: [t("Exploración constante"), 6, "top:-48%;right:-40%"],
+    evoluciona: [t("Diseño más humano"), -4, "top:78%;left:-18%"]
+  };
+  stickers.space = stickers.forma; stickers.identity = stickers.evoluciona; // en inglés
+  let nSt = 0; // orden en que aparecen (en el celular cada uno va a un lugar fijo)
+  about.innerHTML = about.textContent.split(/\s+/).map((w) => {
+    const key = w.toLowerCase().replace(/[^a-záéíóúñ]/g, "");
+    const s = stickers[key];
+    return s ? `<span class="w accent">${w}<span class="sticker sticker--${++nSt}" style="--rot:${s[1]}deg;${s[2]}">${s[0]}</span></span>` : `<span class="w">${w}</span>`;
+  }).join(" ");
+  const words = about.querySelectorAll(".w");
+  if (!reduce) {
+    about.querySelectorAll(".sticker").forEach((s) => {
+      gsap.to(s, { scale: 1, duration: .6, ease: "back.out(2.2)", scrollTrigger: { trigger: s.parentElement, start: "top 58%", toggleActions: "play none none reverse" } });
+    });
+  }
+
+  /* ---------- Banda con las marcas que diseñé ---------- */
+  const iso = D.logoSVG.iso;
+  const nombres = P.map((p) => p.nombre.toUpperCase());
+  const primera = (m) => m.split(/[\s!]/)[0];
+  const extra = (D.testimonios || []).map((t) => (t.marca || "").toUpperCase())
+    .filter((m) => m && !nombres.some((n) => primera(n) === primera(m)));
+  const marcas = [...new Set([...nombres, ...extra])];
+  const item = marcas.map((v) => `<span>${v}<svg viewBox="280 150 295 290" aria-hidden="true">${iso}</svg></span>`).join("");
+  $("#band").innerHTML = item.repeat(2);
+
+  /* ---------- Servicios: tarjetas colgadas de una línea ondulada ----------
+     Las tarjetas suben desde abajo al llegar a la sección, la línea se dibuja
+     detrás de ellas y, en pantallas grandes, la fila se desplaza de costado
+     mientras la sección queda fija. */
+  const svcColors = [
+    ["var(--marron)", "var(--rosa)"], ["var(--beige)", "var(--marron)"], ["var(--rosa-fuerte)", "var(--beige)"],
+    ["var(--blanco)", "var(--marron)"], ["var(--marron)", "var(--beige)"], ["var(--rosa-fuerte)", "var(--beige)"], ["var(--beige)", "var(--marron)"]
+  ];
+  const svcRot = [-3, 2.5, -1.5, 3, -2.5, 2, -3.5];
+  const svcDy = [0, 70, 18, 82, 6, 64, 24];       // altura de cada tarjeta (px a 1440)
+  const svcHang = [.16, .42, .14, .46, .2, .4, .18]; // dónde cuelga la línea en cada tarjeta
+  $("#svcCards").innerHTML = D.servicios.map((s, i) => {
+    const [bg, fg] = svcColors[i % svcColors.length];
+    return `<li class="svc" style="--bg:${bg};--fg:${fg};--rot:${svcRot[i % 7]}deg;--dy:${svcDy[i % 7]}">
+      <article class="svc__card">
+        <span class="svc__num">${String(i + 1).padStart(2, "0")}</span>
+        <h3 class="svc__name">${s.nombre}</h3>
+        <p class="svc__desc">${s.desc}</p>
+      </article>
+    </li>`;
+  }).join("");
+  const svcView = $("#svcView"), svcTrack = $("#svcTrack"), svcLine = $("#svcLine"), svcPath = $("#svcPath");
+  const svcCards = [...document.querySelectorAll(".svc__card")];
+  let svcLen = 1;
+  const layoutSvc = () => {
+    const W = svcTrack.scrollWidth, H = svcTrack.offsetHeight;
+    svcLine.setAttribute("width", W); svcLine.setAttribute("height", H);
+    svcLine.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const lis = [...svcTrack.querySelectorAll(".svc")];
+    const P0 = lis.map((li, i) => {
+      const x = li.offsetLeft + li.parentElement.offsetLeft, y = li.offsetTop + li.parentElement.offsetTop, w = li.offsetWidth, h = li.offsetHeight;
+      const a = svcHang[i % 7], b = svcHang[(i + 1) % 7];
+      return { l: [x + 4, y + h * a], r: [x + w - 4, y + h * (a * .55 + b * .45)] };
+    });
+    const f = P0[0], last = P0[P0.length - 1];
+    let d = `M -20 ${f.l[1] - 90} C ${f.l[0] * .45} ${f.l[1] - 90}, ${f.l[0] * .55} ${f.l[1]}, ${f.l[0]} ${f.l[1]}`;
+    P0.forEach((p, i) => {
+      d += ` L ${p.r[0]} ${p.r[1]}`;
+      const n = P0[i + 1];
+      if (n) { const g = (n.l[0] - p.r[0]) / 2; d += ` C ${p.r[0] + g} ${p.r[1]}, ${n.l[0] - g} ${n.l[1]}, ${n.l[0]} ${n.l[1]}`; }
+    });
+    const ex = W + 20, g = (ex - last.r[0]) / 2;
+    d += ` C ${last.r[0] + g} ${last.r[1]}, ${ex - g} ${last.r[1] + 70}, ${ex} ${last.r[1] + 70}`;
+    svcPath.setAttribute("d", d);
+    svcLen = svcPath.getTotalLength();
+    svcPath.style.strokeDasharray = svcLen;
+  };
+  const svcDraw = (p) => { svcPath.style.strokeDashoffset = svcLen * (1 - Math.max(0, Math.min(1, p))); };
+
+  // Al pasar el mouse la tarjeta se endereza y se levanta un poco
+  svcCards.forEach((c, i) => {
+    c.addEventListener("pointerenter", () => gsap.to(c.parentElement, { rotate: -svcRot[i % 7], y: -14, duration: .6, ease: "elastic.out(1, .5)", overwrite: "auto" }));
+    c.addEventListener("pointerleave", () => gsap.to(c.parentElement, { rotate: 0, y: 0, duration: .8, ease: "elastic.out(1, .4)", overwrite: "auto" }));
+  });
+
+  // Subida desde abajo, una tras otra
+  const svcRise = () => {
+    const tl = gsap.timeline();
+    svcCards.forEach((c, i) => tl.from(c, { y: () => innerHeight * .8, rotate: (i % 2 ? 14 : -14), ease: "power3.out", duration: 1 }, i * .12));
+    return tl;
+  };
+
+  ScrollTrigger.matchMedia({
+    "(min-width: 861px)": () => {
+      layoutSvc();
+      if (reduce) { svcDraw(1); return; }
+      const dist = () => Math.max(0, svcTrack.scrollWidth - svcView.clientWidth);
+      const vis = () => Math.min(1, svcView.clientWidth / svcTrack.scrollWidth);
+      const rise = svcRise();
+      const st1 = ScrollTrigger.create({
+        trigger: "#servicios", start: "top 85%", end: "top top", scrub: .8, animation: rise,
+        onUpdate: (s) => svcDraw(s.progress * vis())
+      });
+      const move = gsap.to(svcTrack, { x: () => -dist(), ease: "none" });
+      const st2 = ScrollTrigger.create({
+        trigger: "#servicesPin", pin: true, start: "top top", end: () => `+=${dist() + innerHeight * .3}`,
+        scrub: .8, animation: move, invalidateOnRefresh: true,
+        onUpdate: (s) => svcDraw(vis() + (1 - vis()) * s.progress),
+        onRefresh: layoutSvc
+      });
+      return () => { st1.kill(); st2.kill(); rise.progress(1).kill(); move.kill(); gsap.set(svcTrack, { x: 0 }); };
+    },
+    "(max-width: 860px)": () => {
+      layoutSvc();
+      // carrusel: puntitos que siguen la tarjeta del medio
+      let nav = document.querySelector(".svc__nav");
+      if (!nav) {
+        nav = document.createElement("div"); nav.className = "svc__nav"; nav.setAttribute("aria-hidden", "true");
+        nav.innerHTML = `<span class="svc__dots">${svcCards.map(() => "<i></i>").join("")}</span>`;
+        svcView.after(nav);
+      }
+      const dots = [...nav.querySelectorAll("i")];
+      const onScroll = () => {
+        const mid = svcView.scrollLeft + svcView.clientWidth / 2;
+        let best = 0, bd = Infinity;
+        svcTrack.querySelectorAll(".svc").forEach((li, i) => { const d = Math.abs(li.offsetLeft + li.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+        dots.forEach((d, i) => d.classList.toggle("is-on", i === best));
+      };
+      svcView.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+      if (reduce) { svcDraw(1); return; }
+      // en el celular las tarjetas ya están en su lugar (sin entrar desde abajo): solo se deslizan de costado
+      svcDraw(0);
+      const st = ScrollTrigger.create({
+        trigger: "#svcView", start: "top 85%", once: true,
+        onEnter: () => gsap.to({ p: 0 }, { p: 1, duration: 1.6, ease: "power2.inOut", onUpdate() { svcDraw(this.targets()[0].p); } })
+      });
+      const ro = () => layoutSvc(); addEventListener("resize", ro);
+      return () => { st.kill(); removeEventListener("resize", ro); svcView.removeEventListener("scroll", onScroll); };
+    }
+  });
+  document.fonts && document.fonts.ready.then(() => { layoutSvc(); ScrollTrigger.refresh(); });
+
+
+  /* ---------- Proyectos destacados: dos filas de portadas que se deslizan al bajar ---------- */
+  const fArrow = `<svg width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 17 17 5M8 5h9v9"/></svg>`;
+  const fRatio = [1.35, .78, 1.15, .82, 1.5, .9];
+  const fCard = (f, k, n) => {
+    const p = f.p;
+    return `
+    <a class="fcard" href="proyecto.html?p=${p.slug}" data-i="${P.indexOf(p)}" style="--ar:${fRatio[k % fRatio.length]}">
+      <img src="${D.espiral(p, n)}" srcset="${D.espiral(p, n)} 600w, ${D.espiral(p, n, true)} 1200w" sizes="(max-width: 760px) 70vw, 34vw" alt="${f.nombre}, ${f.bajada}" loading="lazy" decoding="async">
+      <span class="fcard__info">
+        <span class="fcard__name">${f.nombre} <span class="fcard__dash">—</span> <span class="fcard__bajada">${f.bajada}</span></span>
+      </span>
+      <span class="fcard__arrow">${fArrow}</span>
+    </a>`;
+  };
+  // los destacados (y su texto) se eligen en data.js; si no hay lista, se muestran todos
+  const F = (D.destacados || P.map((p) => ({ slug: p.slug, nombre: p.nombre, bajada: p.bajada })))
+    .map((f) => ({ ...f, p: P.find((p) => p.slug === f.slug) })).filter((f) => f.p);
+  const half = Math.ceil(F.length / 2);
+  const rowA = F.slice(0, half), rowB = F.slice(half);
+  // cada fila tiene sus portadas dos veces, así el movimiento es continuo
+  $("#featA").innerHTML = [...rowA, ...rowA].map((p, k) => fCard(p, k, 1)).join("");
+  $("#featB").innerHTML = [...rowB, ...rowB].map((p, k) => fCard(p, k + 3, 1)).join("");
+  if (!reduce) {
+    // Se mueven solas todo el tiempo: la fila de arriba hacia la derecha y la de abajo hacia la izquierda.
+    // Al bajar la página van un poco más rápido; al pasar el mouse por una portada van más lento.
+    const SPEED = 40; // píxeles por segundo
+    const loops = ["#featA", "#featB"].map((id, k) => {
+      const row = $(id);
+      const period = () => (row.scrollWidth + parseFloat(getComputedStyle(row).columnGap)) / 2;
+      const tw = k === 0
+        ? gsap.fromTo(row, { x: () => -period() }, { x: 0, duration: () => period() / SPEED, ease: "none", repeat: -1 })
+        : gsap.fromTo(row, { x: 0 }, { x: () => -period(), duration: () => period() / SPEED, ease: "none", repeat: -1 });
+      row.addEventListener("pointerenter", () => gsap.to(tw, { timeScale: .25, duration: .6 }));
+      row.addEventListener("pointerleave", () => gsap.to(tw, { timeScale: 1, duration: .6 }));
+      return tw;
+    });
+    ScrollTrigger.create({
+      trigger: "#destacados", start: "top bottom", end: "bottom top",
+      onUpdate: (st) => {
+        const boost = 1 + Math.min(4, Math.abs(st.getVelocity()) / 400);
+        loops.forEach((tw) => gsap.to(tw, { timeScale: boost, duration: .2, overwrite: true, onComplete: () => gsap.to(tw, { timeScale: 1, duration: .8 }) }));
+      }
+    });
+    addEventListener("resize", () => loops.forEach((tw) => tw.invalidate()));
+    // fuera de pantalla las filas se frenan, así no gastan recursos mientras se mira otra sección
+    ScrollTrigger.create({ trigger: "#destacados", start: "top bottom", end: "bottom top",
+      onToggle: (st) => loops.forEach((tw) => (st.isActive ? tw.resume() : tw.pause())) });
+    loops.forEach((tw) => tw.pause());
+    gsap.from(".feat__row", { y: 80, opacity: 0, duration: 1.2, ease: "power4.out", stagger: .15, scrollTrigger: { trigger: ".feat__rows", start: "top 85%" } });
+  }
+  D.logoCursor(document.querySelectorAll(".fcard"));
+
+  /* ---------- Revelados ---------- */
+  document.querySelectorAll(".reveal").forEach((el) => {
+    if (reduce) return;
+    gsap.to(el, { opacity: 1, y: 0, duration: .9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%" } });
+  });
+})();

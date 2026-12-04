@@ -1,0 +1,193 @@
+/* Reset mínimo + estilos globales. Componentes llevan su propio CSS junto al .tsx */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--syna-azul);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body.is-intro {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--syna-azul);
+  color: var(--syna-blanco);
+}
+
+/* ---- Utilidades ---- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Eyebrow / notas (Montserrat 600, 13px, mayúsculas) */
+.label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  line-height: 1.38;
+}
+
+/* Condensada (Antonio): pastillas, subtítulos, títulos sobre azul, cifras */
+.condensed {
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  letter-spacing: var(--tracking-condensed);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+/* Titular extra negro en MAYÚSCULAS */
+.titular {
+  font-family: var(--font-display);
+  font-weight: 400; /* Dela Gothic One solo tiene un peso (ya es extra negro) */
+  text-transform: uppercase;
+  line-height: var(--lh-display);
+  letter-spacing: -0.01em;
+}
+
+/* «Titular en dos tiempos»: la línea en contorno. Máx. una por titular (manual › 7) */
+.outline {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.028em) var(--outline, var(--ink));
+  paint-order: stroke fill;
+}
+
+/* Frase destacada: UNA por escena (Loubag → Fraunces suave) */
+.accent {
+  font-family: var(--font-accent);
+  font-variation-settings: var(--accent-axes);
+  font-weight: 420;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+/* Resaltado: 2–3 palabras clave en un recuadro de color dentro de la línea */
+.resaltado {
+  padding: 0.05em 0.3em;
+  margin-inline: -0.05em;
+  background: var(--resaltado-bg, var(--syna-azul));
+  color: var(--resaltado-ink, var(--syna-blanco));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: calc(var(--z-cursor) + 1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--syna-noche);
+  color: var(--syna-blanco);
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Líneas para SplitText con máscara */
+.split-mask {
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Cursor nativo oculto solo si el cursor propio está activo */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

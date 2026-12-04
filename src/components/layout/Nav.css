@@ -1,0 +1,115 @@
+.nav {
+  /* tono claro: tinta blanca, logo blanco (sobre azul / noche) */
+  --nav-ink: var(--syna-blanco);
+  --logo: var(--syna-blanco);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-menu);
+  padding: var(--space-3) var(--gutter) 0;
+  color: var(--nav-ink);
+  background: transparent;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+/* tono oscuro: tinta noche, logo NEGRO (versión «negro transparente», sobre fondos claros) */
+.nav[data-tone='dark'] {
+  --nav-ink: var(--syna-noche);
+  --logo: var(--syna-negro);
+}
+
+.nav.is-hidden {
+  transform: translateY(-110%);
+}
+.nav.is-solid {
+  background: var(--nav-bg);
+}
+.nav.is-open {
+  transform: none;
+  background: transparent;
+}
+
+.nav__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 3.5rem;
+}
+
+.nav__side {
+  overflow: clip;
+}
+.nav__side--left > span {
+  display: inline-block;
+}
+.nav__side--right {
+  justify-self: end;
+}
+
+.nav__home {
+  display: block;
+  line-height: 0;
+}
+
+/* El SVG ya incluye el espacio libre del logo (48 u a 1000 px), no añadir más margen */
+.nav__logo {
+  height: 3.5rem;
+  width: auto;
+}
+/* Durante la intro la posición está reservada; el logo llega volando */
+.nav[data-phase='intro'] .nav__logo {
+  opacity: 0;
+}
+.nav[data-phase='intro'] .nav__side,
+.nav[data-phase='intro'] .nav__line {
+  visibility: hidden;
+}
+
+/* Línea fina debajo del encabezado: negra sobre claro, blanca sobre azul */
+.nav__line {
+  display: block;
+  height: var(--stroke);
+  margin-top: var(--space-2);
+  background: currentColor;
+  transform-origin: center;
+}
+
+.nav__menu {
+  color: var(--nav-ink);
+}
+.nav__icon {
+  width: 1.75rem;
+  height: 0.875rem;
+}
+.nav__icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@media (max-width: 639px) {
+  .nav__side--left {
+    visibility: hidden;
+  }
+  .nav__logo {
+    height: 3rem;
+  }
+  /* oculto visualmente pero sigue siendo el nombre accesible del botón */
+  .nav__menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .nav__menu {
+    padding-inline: 0.8em;
+  }
+}

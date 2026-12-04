@@ -1,0 +1,148 @@
+/* ==========================================================================
+   SYNA — Design tokens
+   Fuente única de verdad para color, tipografía, espaciado, capas y motion.
+   Basado en SYNA_marca.md (manual de marca). Documentado en docs/design-system.md.
+   No dupliques valores en componentes.
+   ========================================================================== */
+
+:root {
+  /* ---- Paleta corporativa (obligatoria, 9 colores) ---- */
+  --syna-azul: #316fd2;        /* color de marca: fondos planos, titulares grandes, pastillas */
+  --syna-azul-oscuro: #2a60bc; /* texto azul CHICO sobre fondos claros */
+  --syna-negro: #000000;       /* logo y fondos negros */
+  --syna-noche: #1d1d25;       /* fondos oscuros y texto largo */
+  --syna-gris: #5e606d;        /* texto secundario (solo sobre fondos claros) */
+  --syna-gris-claro: #c1c5d0;  /* SOLO líneas, bordes y separadores. Nunca texto */
+  --syna-papel: #f0f2f1;       /* fondo claro principal */
+  --syna-cielo: #dce8f4;       /* fondo claro azulado para bloques */
+  --syna-blanco: #ffffff;      /* logo y texto sobre fondos oscuros */
+
+  /* ---- Tokens semánticos (modo claro) ---- */
+  --surface: var(--syna-blanco);
+  --ink: var(--syna-noche);
+  --muted: var(--syna-gris);
+  --line: var(--syna-gris-claro);
+  /* Color del logo: SOLO blanco, negro o azul (manual › 2) */
+  --logo: var(--syna-azul);
+  /* Texto azul: azul-oscuro si es chico; azul solo en titulares grandes */
+  --ink-blue: var(--syna-azul-oscuro);
+  /* El hilo / trazos a mano */
+  --thread: var(--syna-noche);
+  --stroke-hand: var(--syna-azul);
+
+  /* ---- Tipografía (manual › 4; ver src/config/fonts.ts) ---- */
+  --font-display: 'Extenda 60 Giga', 'Dela Gothic One', 'Arial Black', sans-serif; /* titulares, MAYÚSCULAS */
+  --font-condensed: 'Antonio Variable', 'Antonio', 'Arial Narrow', sans-serif;     /* pastillas, subtítulos */
+  --font-sans: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;         /* encabezado, cuerpo, notas */
+  --font-accent: 'Loubag', 'Fraunces Variable', 'Fraunces', Georgia, serif;       /* UNA frase por pieza */
+  --accent-axes: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+
+  /* Escala fluida. Referencia web del manual: display 64 · h1 40 · title-condensed 36 · pill 20 ·
+     h2 22 · body 16 · eyebrow 13 · caption 13 · quote 28. El hero amplía la escala (posts: 96–110). */
+  --fs-caption: 0.8125rem;                                    /* 13 */
+  --fs-eyebrow: 0.8125rem;                                    /* 13 */
+  --fs-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);         /* 16 → 18 */
+  --fs-h2: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);           /* 20 → 24 */
+  --fs-pill: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);            /* 16 → 20 */
+  --fs-condensed: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);    /* 28 → 36 */
+  --fs-quote: clamp(1.5rem, 1.1rem + 1.6vw, 2.75rem);         /* 24 → 44 */
+  --fs-h1: clamp(2.5rem, 1.6rem + 2.4vw, 4rem);               /* 40 → 64 */
+  --fs-display: clamp(2.5rem, 1.2rem + 4.6vw, 6.5rem);        /* 40 → 104 */
+
+  --lh-display: 0.95;
+  --lh-tight: 1;
+  --lh-body: 1.5;
+  --tracking-eyebrow: 0.12em;
+  --tracking-condensed: 0.02em;
+  --measure: 45ch; /* máx. ~45 caracteres por línea (manual › 8) */
+
+  /* ---- Espaciado (base 4/8) ---- */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem;  /* 8  — separación mínima */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem;    /* 16 — margen interno estándar */
+  --space-5: 1.5rem;  /* 24 — entre bloques */
+  --space-6: 2rem;    /* 32 */
+  --space-7: 3rem;    /* 48 — espacio libre mínimo del logo (a 1000px) */
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --gutter: clamp(1rem, 0.5rem + 2.6vw, 3.5rem);
+
+  /* ---- Breakpoints (referencia; en media queries usar los literales) ----
+     sm 640 · md 900 · lg 1200 · xl 1600 */
+  --bp-sm: 640px;
+  --bp-md: 900px;
+  --bp-lg: 1200px;
+  --bp-xl: 1600px;
+
+  /* ---- Capas visuales ---- */
+  --z-stage: 0;
+  --z-grain: 1;
+  --z-content: 2;
+  --z-nav: 50;
+  --z-menu: 60;
+  --z-intro: 80;
+  --z-cursor: 100;
+
+  /* ---- Esquinas (manual › 5; sm/md provisorios) ---- */
+  --radius-0: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px; /* pastillas */
+  --stroke: 1.5px;
+
+  /* ---- Sombras (manual › 6). Marca plana: por defecto, ninguna ---- */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px rgb(29 29 37 / 0.08);
+  --shadow-md: 0 8px 24px rgb(29 29 37 / 0.12);
+  --shadow-lg: 0 24px 64px rgb(29 29 37 / 0.18);
+  --shadow-bloque: 5px 5px 0 var(--syna-noche); /* una por pieza; azul en tema oscuro */
+  --shadow-focus: 0 0 0 3px var(--syna-azul-oscuro);
+
+  /* ---- Motion ---- (espejo en src/config/motion.ts para GSAP) */
+  --dur-micro: 180ms;
+  --dur-short: 360ms;
+  --dur-base: 700ms;
+  --dur-long: 1200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-thread: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---- Temas de escena ---- */
+
+[data-theme='dark'] {
+  --surface: var(--syna-noche);
+  --ink: var(--syna-blanco);
+  /* gris sobre noche no alcanza 4.5:1 y gris claro nunca es texto → cielo (13.5:1) */
+  --muted: var(--syna-cielo);
+  --logo: var(--syna-blanco);
+  --ink-blue: var(--syna-cielo);
+  --thread: var(--syna-blanco);
+  --shadow-bloque: 5px 5px 0 var(--syna-azul);
+}
+
+/* Escena azul: sobre azul, texto y logo en blanco (manual › 3) */
+[data-theme='blue'] {
+  --surface: var(--syna-azul);
+  --ink: var(--syna-blanco);
+  --muted: var(--syna-blanco);
+  --logo: var(--syna-blanco);
+  --ink-blue: var(--syna-blanco);
+  --thread: var(--syna-noche);
+  --stroke-hand: var(--syna-blanco);
+  --shadow-bloque: 5px 5px 0 var(--syna-noche);
+}
+
+[data-theme='paper'] {
+  --surface: var(--syna-papel);
+  --ink: var(--syna-noche);
+  --muted: var(--syna-gris);
+}
+
+[data-theme='sky'] {
+  --surface: var(--syna-cielo);
+  --ink: var(--syna-noche);
+  --muted: var(--syna-gris);
+}

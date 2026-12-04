@@ -1,0 +1,375 @@
+/* Idioma: español (original) o inglés.
+   El idioma elegido se guarda en el navegador. Los textos fijos de la página se
+   traducen buscando cada texto en la lista de abajo; los textos que arman los
+   scripts usan t("texto en español"). Para corregir una traducción, cambiala acá. */
+(() => {
+  let lang = "es";
+  try { lang = localStorage.getItem("aluna-lang") === "en" ? "en" : "es"; } catch (e) {}
+  document.documentElement.lang = lang;
+
+  const EN = {
+    // Navegación y generales
+    "Saltar": "Skip",
+    "Proyectos": "Projects",
+    "Redes sociales": "Social media",
+    "Servicios": "Services",
+    "Música": "Music",
+    "Hablemos": "Let's talk",
+    "HABLEMOS": "LET'S TALK",
+    "Estudio gráfico": "Graphic studio",
+    "Acerca de Aluna": "About Aluna",
+    "El registro de cómo las ideas se transforman": "The record of how ideas transform",
+    "Toda gran marca empezó con una charla.": "Every great brand started with a conversation.",
+    "¿Te imaginás tu marca así? Hablemos.": "Can you picture your brand like this? Let's talk.",
+    "Escribime": "Write to me",
+    "Abrir menú": "Open menu",
+    "Idioma": "Language",
+    "Cerrar menú": "Close menu",
+    "Tu nombre": "Your name",
+    "Marca / proyecto": "Brand / project",
+    "¿Qué estás buscando?": "What are you looking for?",
+    "Otro": "Other",
+    "Contame tu idea...": "Tell me your idea...",
+    "Enviar": "Send",
+    "Revisá el email.": "Please check your email.",
+    "Completá tu nombre, email y mensaje.": "Please fill in your name, email and message.",
+    "Consulta": "Enquiry",
+    "Nombre": "Name",
+    "Busca": "Looking for",
+    "Se abrió tu mail con el mensaje listo. Solo falta enviarlo.": "Your email app opened with the message ready. Just hit send.",
+    "¿Tenés una idea?": "Got an idea?",
+    "Contame qué tenés en mente y la transformamos juntos.": "Tell me what you have in mind and we'll transform it together.",
+
+    // Inicio
+    "ALUNA, estudio gráfico. El registro de cómo las ideas se transforman.": "ALUNA, graphic design studio. The record of how ideas transform.",
+    "Toda marca": "Every brand",
+    "empieza": "starts",
+    "como una idea.": "as an idea.",
+    "Una idea": "An idea",
+    "que": "that",
+    "explora.": "explores.",
+    "Que evoluciona.": "That evolves.",
+    "Que se": "That",
+    "transforma.": "transforms.",
+    "es el registro": "is the record",
+    "de ese viaje.": "of that journey.",
+    "Aluna es el espacio donde las ideas comienzan a tomar forma. Una idea nace, explora, evoluciona y se convierte en identidad.":
+      "Aluna is the space where ideas begin to take shape. An idea is born, explores, evolves and becomes identity.",
+    "Pensamiento creativo": "Creative thinking",
+    "Exploración constante": "Constant exploration",
+    "Diseño más humano": "More human design",
+    "SERVICIOS": "SERVICES",
+    "Lo que hacemos para que una idea se convierta en marca.": "What we do to turn an idea into a brand.",
+    "PROYECTOS": "PROJECTS",
+    "PROYECTOS DESTACADOS": "FEATURED PROJECTS",
+    "Proyectos destacados": "Featured projects",
+    "Ver otra publicación de": "See another post from",
+    "Ver otra historia de": "See another story from",
+    "Deslizá": "Swipe",
+    "Gastronomía": "Food & drink",
+    "Bienestar y salud": "Wellness & health",
+    "Retail y estilo de vida": "Retail & lifestyle",
+    "Belleza": "Beauty",
+    "Bienestar": "Wellness",
+    "Moda y accesorios": "Fashion & accessories",
+    "Mascotas": "Pets",
+    "Salud": "Health",
+    "Tecnología": "Technology",
+    "Todos": "All",
+    "Rubro": "Industry",
+    "Otros": "Other",
+    "El proceso": "The process",
+    "El desafío": "The challenge",
+    "El concepto": "The concept",
+    "El sistema": "The system",
+    "Próximo proyecto": "Next project",
+    "Bueno, suficiente web por hoy.": "Okay, that's enough website for today.",
+    "Menú": "Menu",
+    "Redes": "Social",
+    "Escribinos": "Email us",
+    "Pasá el mouse por el logo": "Hover over the logo",
+    "El registro de cómo las ideas se transforman.": "The record of how ideas transform.",
+    "Testimonios": "Testimonials",
+    "Ver todos": "See all",
+    "Proyectos — ALUNA": "Projects — ALUNA",
+    "Proyectos de branding de ALUNA, estudio gráfico.": "Branding projects by ALUNA, graphic design studio.",
+    "proyectos de branding": "branding projects",
+    "REDES SOCIALES": "SOCIAL MEDIA",
+    "Publicaciones e historias diseñadas para que cada marca hable todos los días.": "Posts and stories designed so every brand has something to say, every day.",
+    "Publicaciones": "Posts",
+    "Historias": "Stories",
+    "Publicación": "Post",
+    "Historia": "Story",
+    "Carrusel": "Carousel",
+    "Reels y piezas en movimiento que cuentan la marca.": "Reels and motion pieces that tell the brand's story.",
+    "TESTIMONIOS": "TESTIMONIALS",
+
+    // Proyecto
+    "← Todos los proyectos": "← All projects",
+    "Siguiente proyecto": "Next project",
+    "Proyecto": "Project",
+    "Cliente": "Client",
+    "Año": "Year",
+    "Rol": "Role",
+    "Imágenes": "Images",
+
+    // Página Aluna
+    "Aluna es el registro de cómo las ideas se transforman.": "Aluna is the record of how ideas transform.",
+    "es el registro": "is the record",
+    "de cómo las ideas se": "of how ideas",
+    "transforman.": "transform.",
+    "ALUNA representa el espacio donde las ideas comienzan a tomar forma.": "ALUNA represents the space where ideas begin to take shape.",
+    "Inspirada en el concepto de creación y origen, en Aluna entendes al diseño como un": "Inspired by the concept of creation and origin, at Aluna design is understood as a",
+    "proceso de transformación": "process of transformation",
+    ": una idea nace, evoluciona a través de la exploración y finalmente se convierte en una identidad visual.": ": an idea is born, evolves through exploration and finally becomes a visual identity.",
+    "Busca mostrar el diseño desde una perspectiva": "It seeks to show design from a",
+    "más humana y cercana": "more human and approachable",
+    ", destacando el valor del pensamiento creativo, la exploración y la construcción de cada proyecto.": " perspective, highlighting the value of creative thinking, exploration and the building of each project.",
+    "Entendemos el diseño como un": "We understand design as a",
+    ". Lo mostramos desde una mirada más humana y cercana, poniendo en valor el pensamiento creativo, la exploración y la construcción de cada proyecto.": ". We show it from a more human and approachable point of view, valuing creative thinking, exploration and the building of each project.",
+    "Valores de marca": "Brand values",
+    "Fundadora & diseñadora": "Founder & designer",
+    "Hola, soy Agos": "Hi, I'm Agos",
+    "Soy Licenciada en Diseño Gráfico Publicitario por la Universidad de Morón, fundadora y diseñadora detrás de": "I hold a degree in Advertising Graphic Design from Universidad de Morón, and I'm the founder and designer behind",
+    ", un estudio creativo especializado en branding, identidad visual y comunicación de marcas.": ", a creative studio specialised in branding, visual identity and brand communication.",
+    "ALUNA nace de mi manera de entender el diseño:": "ALUNA was born from the way I understand design:",
+    "un espacio donde las ideas se exploran, se transforman y encuentran su propia identidad. Creo que las mejores marcas no nacen solo de una buena estética, sino de un concepto, una intención y una historia que contar.": "a space where ideas are explored, transformed and find their own identity. I believe the best brands aren't born from good looks alone, but from a concept, an intention and a story to tell.",
+    "Me gusta involucrarme en cada etapa del proceso creativo, trabajar de cerca con mis clientes y transformar sus ideas en identidades auténticas, con personalidad y propósito.": "I like being involved in every stage of the creative process, working closely with my clients and turning their ideas into authentic identities, with personality and purpose.",
+    "Porque para mí, diseñar una marca es mucho más que hacerla ver bien: es darle forma a algo que todavía no existe.": "Because to me, designing a brand is much more than making it look good: it's giving shape to something that doesn't exist yet.",
+    "Agostina Videla, fundadora y diseñadora de Aluna": "Agostina Videla, founder and designer of Aluna",
+    "Creatividad": "Creativity",
+    "Exploración": "Exploration",
+    "Evolución": "Evolution",
+
+    // Títulos, descripciones y etiquetas de accesibilidad
+    "ALUNA — Estudio gráfico": "ALUNA — Graphic design studio",
+    "Acerca de Aluna — Estudio gráfico": "About Aluna — Graphic design studio",
+    "ALUNA es un estudio gráfico: branding, naming, redes sociales, catálogos y más. El registro de cómo las ideas se transforman.":
+      "ALUNA is a graphic design studio: branding, naming, social media, catalogs and more. The record of how ideas transform.",
+    "ALUNA representa el espacio donde las ideas comienzan a tomar forma. Un estudio gráfico que entiende el diseño como un proceso de transformación.":
+      "ALUNA represents the space where ideas begin to take shape. A graphic design studio that understands design as a process of transformation.",
+    "ALUNA, ir al inicio": "ALUNA, go to home",
+    "ALUNA, volver al inicio": "ALUNA, back to home",
+    "Principal": "Main",
+    "Inicio": "Home",
+    "Bajar": "Scroll down",
+    "Cerrar": "Close",
+    "Cerrar video": "Close video",
+    "Imágenes del proyecto": "Project images",
+    "ALUNA estudio gráfico": "ALUNA graphic design studio",
+    "Cambiar idioma": "Change language",
+    "Ver video": "Watch video",
+    "Ver imagen": "View image",
+    "Publicación para": "Post for",
+    "Historia para": "Story for",
+    "una marca": "a brand",
+    "imagen": "image",
+
+    // Videos
+    "Presentación": "Introduction",
+    "Prevención": "Prevention",
+    "Blanqueamiento": "Teeth whitening",
+    "Turnos libres · Animación": "Open appointments · Animation",
+    "Inauguración": "Grand opening",
+    "Invitación · Animación": "Invitation · Animation",
+    "Nuevos básicos": "New basics",
+    "Save the date · Animación": "Save the date · Animation"
+  };
+
+  const t = (s) => (lang === "en" && EN[s] !== undefined ? EN[s] : s);
+  window.t = t;
+  window.ALUNA = window.ALUNA || {};
+  window.ALUNA.lang = lang;
+
+  if (lang === "en") {
+    /* ---------- Textos de data.js ---------- */
+    const D = window.ALUNA;
+    const servicios = {
+      "Branding": ["Branding", "We create visual identities that reflect the essence of each brand, building a unique, coherent and recognizable graphic universe."],
+      "Redes sociales": ["Social media", "We design and plan visual content that connects with your audience, communicates your brand's personality and strengthens its digital presence."],
+      "Naming": ["Naming", "We develop names with concept, personality and meaning, designed to convey your brand's essence from the very first word."],
+      "Flyers": ["Flyers", "We design creative, eye-catching graphic pieces to communicate promotions, events, launches or information in a clear, visual way."],
+      "Catálogos": ["Catalogs", "We organize and design catalogs that present your products or services in an aesthetic, functional way, aligned with your identity."],
+      "Edición de videos": ["Video editing", "We turn audiovisual material into dynamic, engaging content designed to communicate, connect and stand out on digital platforms."]
+    };
+    (D.servicios || []).forEach((s) => { const e = servicios[s.nombre]; if (e) { s.nombre = e[0]; s.desc = e[1]; } });
+
+    const proyectos = {
+      "doh": {
+        proceso: ["Break with the traditional codes of pastry and create a fresh, daring and approachable cookie brand.", "An urban, spontaneous and experimental aesthetic, inspired by New York–style cookies.", "Bold typography, vibrant colors and illustrations with irregular strokes, from the packaging to every brand application."],
+        texto: [
+          "DOH! is a New York–style cookie brand that pairs sweetness with a fun, modern visual identity full of personality.",
+          "Its graphic universe grows out of an urban, spontaneous and experimental aesthetic, where bold typography, vibrant colors and illustrations with irregular strokes build an authentic, recognizable identity.",
+          "The project sets out to break with the traditional codes of pastry, creating a fresh, daring and approachable brand. Every visual element, from the packaging to the brand applications, is designed to deliver an experience that goes beyond a cookie."
+        ],
+        frase: "An identity that refuses to go unnoticed."
+      },
+      "morrow": {
+        proceso: ["Turn small everyday moments into special experiences through contemporary pastry.", "<strong>Quiet luxury</strong>: simplicity, elegance and attention to detail take center stage.", "A minimalist art direction, refined typography and a palette of deep, warm colors, from the logo to the packaging."],
+        texto: [
+          "MORROW is a contemporary patisserie brand born to turn small everyday moments into special experiences. Its universe combines the delicacy of artisanal pastry with a sophisticated, warm and timeless aesthetic.",
+          "The visual identity is built on the concept of <strong>quiet luxury</strong>, where simplicity, elegance and attention to detail take center stage. A minimalist art direction, refined typography and a palette of deep, warm colors convey exclusivity without losing warmth.",
+          "Every element, from the logo to the packaging, was designed to build a coherent visual universe where the product becomes the true protagonist."
+        ],
+        frase: "MORROW isn't simply about selling pastries; it creates a brand experience that invites you to enjoy, appreciate the details and find beauty in small pleasures."
+      },
+      "thor": {
+        proceso: ["Turn the world of dog accessories into an experience of style, design and personality.", "<strong>The Cool Pet Club</strong>: a community for dogs and people who share a love for design and trends.", "A logo with organic, irregular shapes, a soft and versatile palette and custom illustrations."],
+        texto: [
+          "THOR is a fictional pet shop brand born from the idea of turning the world of dog accessories into an experience of style, design and personality. Inspired by Thor, the dog who gives the project its name, the brand offers a fresh, contemporary take on the pet universe.",
+          "Under the concept <strong>“The Cool Pet Club”</strong>, THOR sets out to build a community for dogs and people who share a love of design, originality and trends. Its identity blends a modern, playful aesthetic with a warm, expressive visual language full of character.",
+          "The visual identity is built around a logo with organic, irregular shapes, paired with a soft, versatile color palette, custom illustrations and applications that convey an authentic personality."
+        ],
+        frase: "More than a pet shop, THOR is a universe made for dogs with personality and the humans who love sharing their style with them."
+      },
+      "swan": {
+        proceso: ["Reflect a way of understanding wellbeing through body awareness, control and precision.", "The flow and harmony of the swan: the union of <strong>strength and softness</strong>.", "Elegant typography, a symbol inspired by the swan and a palette of soft blues and neutrals."],
+        texto: [
+          "<strong>SWAN is a Pilates brand born from the connection between movement, balance and elegance.</strong> Inspired by the fluidity and harmony of the swan, its identity represents the union of strength and softness, reflecting a way of understanding wellbeing through body awareness, control and precision.",
+          "The project was developed under a minimalist, sophisticated and contemporary art direction, aiming to convey a sense of calm and balance in every detail.",
+          "The identity combines elegant typography, a symbol inspired by the shape of the swan and a palette of soft blues and neutrals that reinforce its serene, refined personality."
+        ],
+        frase: "A delicate visual identity with character, where every element reflects the harmony between body and mind."
+      },
+      "mocha": {
+        proceso: ["Reinterpret the Japanese matcha tradition from a fresh, contemporary and editorial perspective.", "<strong>The Daily Ritual</strong>: turning an everyday pause into a special experience.", "References to Japanese culture, craft-inspired illustrations and an editorial layout."],
+        texto: [
+          "mǒchá is a matcha brand that reinterprets Japanese tradition through a fresh, contemporary and editorial lens. It was born from the idea of turning the preparation and enjoyment of matcha into a small daily ritual, an invitation to savor simple moments.",
+          "Its visual identity combines references to Japanese culture, handcrafted-inspired illustrations and an editorial layout. Typography, color and visual elements build a universe that balances tradition and modernity, with a young, natural and authentic personality."
+        ],
+        frase: "Under the concept The Daily Ritual, mǒchá turns an everyday pause into a special experience."
+      },
+      "seventeen17": {
+        proceso: ["Move away from the traditional codes of jewelry for an author brand that celebrates difference.", "Experimentation and the search for the unexpected: imperfect shapes, textures and handcrafted details.", "An experimental, urban and surreal aesthetic, with metallic tones and pastel yellow as its signature color."],
+        texto: [
+          "SEVENTEEN17 is an independent jewelry brand born from experimentation, creative freedom and the search for the unexpected. Each piece is an expression of identity, where imperfect shapes, textures and handcrafted details take the lead.",
+          "Its visual identity blends an experimental, urban and surreal aesthetic, moving away from the traditional codes of jewelry. The graphic universe plays with contrast, unconventional compositions and a palette where metallic tones live alongside pastel yellow as its signature color."
+        ],
+        frase: "A young, irreverent and authentic identity that celebrates what's different and turns the everyday into something extraordinary."
+      },
+      "moka": {
+        proceso: ["Turn a simple experience like a coffee into something special, warm and close.", "A little dog as the brand's lead character, bringing personality, charm and a recognizable character.", "Warm colors, expressive illustrations and a versatile graphic system that runs from the packaging to every detail."],
+        texto: [
+          "MOKA is a café that brings together a love of coffee, pastry and small everyday moments. A warm, fun and approachable brand that seeks to turn a simple experience into something special.",
+          "Its visual identity revolves around a very special character: a little dog who becomes the star of the brand, adding personality, charm and a recognizable character.",
+          "Through a palette of warm colors, expressive illustrations and a versatile graphic system, MOKA builds a visual universe that extends from the packaging to every detail of the experience."
+        ],
+        frase: "A fresh, authentic and memorable identity, where design and personality live together in every element."
+      },
+      "pulp-paris": {
+        proceso: ["Create a sophisticated, warm and recognizable brand for an <em>all day brunch</em> spot in Paris.", "Classic elegance in dialogue with a contemporary, editorial aesthetic.", "Serif typography, burgundy, cream and brown tones, and graphic elements inspired by coffee, pastry and fruit."],
+        texto: [
+          "PULP is a café and <em>all day brunch</em> spot in Paris whose visual identity combines classic elegance with a contemporary, editorial aesthetic.",
+          "The project was developed to create a sophisticated, warm and recognizable brand. Through serif typography, a palette of burgundy, cream and brown tones, and graphic elements inspired by coffee, pastry and fruit, we built a visual universe with a personality of its own.",
+          "The identity extends to logos, illustrations, patterns, packaging, menu and social media, creating a versatile, coherent graphic system that conveys the essence of PULP at every touchpoint."
+        ]
+      },
+      "pausa": {
+        proceso: ["Build a coffee shop that invites people to stop and disconnect from the routine.", "Finding a moment to enjoy the little things, <strong>unhurried</strong>.", "Organic typography, illustrations with personality and a palette of soft colors."],
+        bajada: "Coffee shop",
+        texto: [
+          "PAUSA is born from a simple idea: finding a moment to stop, disconnect from the routine and enjoy the little things.",
+          "A café that turns the everyday into a warm, friendly and relaxed experience, where coffee becomes the perfect excuse to slow down.",
+          "Its visual identity combines organic, characterful typography, illustrations with personality and a soft color palette that conveys calm and warmth. Every element was designed to build a friendly, authentic and recognizable visual universe."
+        ],
+        frase: "PAUSA is much more than a café: it's an invitation to enjoy the moment, with no rush."
+      },
+      "nua": {
+        proceso: ["Go back to the essentials: skin in its most natural, authentic and real state.", "<strong>Nude</strong>: beauty without artifice, where textures and imperfections take center stage.", "Warm, neutral tones, delicate typography, minimalist packaging and editorial photography."],
+        texto: [
+          "NUA is a skincare brand born from the idea of going back to the essentials: skin in its most natural, authentic and real state.",
+          "Inspired by the <em>nude</em> concept, its visual identity explores a palette of warm, neutral tones that evoke the different shades of skin. Through a minimalist, organic and sophisticated aesthetic, NUA seeks to convey beauty without artifice, where textures, imperfections and naturalness take center stage.",
+          "The brand proposes turning skincare into a simple, mindful daily ritual. Its visual universe combines delicate typography, minimalist packaging and an editorial photographic direction that celebrates real skin."
+        ],
+        frase: "NUA is an invitation to connect with what's natural, find beauty in simplicity and care for the essentials."
+      },
+      "gb-odontologia": {
+        proceso: ["Convey professionalism and warmth in a dental brand, with a clear and modern graphic language.", "<strong>Every smile tells a story</strong>: trust, care and wellbeing.", "A symbol that merges the letters B and G with a simplified tooth."],
+        bajada: "Every smile tells a story",
+        texto: [
+          "Behind every smile there is trust, care and wellbeing. This is the premise behind the visual identity of GB Odontología General, a brand designed to reflect professionalism and warmth through a clear, modern graphic language.",
+          "The main symbol comes from the strategic fusion of the letters B and G with a simplified representation of a tooth. This visual synthesis gives life to a distinctive symbol that sums up the essence of the brand: specialized care, precision and commitment to every patient."
+        ],
+        frase: "More than a logo, a visual system that projects trust and turns the dental experience into a memorable identity."
+      },
+      "gula": {
+        texto: [
+          "Gula is a smash burger joint that celebrates the pleasure of eating without guilt. Its name plays with the deadly sin of gluttony and turns it into an invitation: to enjoy, to share and to treat yourself.",
+          "The identity is built on a vintage-style script logotype, a palette of intense reds and pinks and a world inspired by classic diners. From the sign and the awning to the packaging, uniforms and street signage, every piece conveys a warm, playful brand full of personality: just burgers, good times & a little bit of Gula."
+        ]
+      },
+      "smart-rider": {
+        bajada: "Helmet sanitizing",
+        texto: [
+          "Smart Rider was born to transform the way motorcyclists care for and maintain their helmets. Through technology, self-service and efficient processes, it offers a professional hygiene solution that adapts to the pace of life of people who are always on the move.",
+          "The logotype combines a geometric, technological typeface with an intervention in the letter “e”, which adds a spark as a nod to the cleaning and renewal of the helmet. Together with a palette of violets with lime accents, it conveys technology, innovation and speed, the brand's core attributes."
+        ]
+      },
+      "somos-fans": {
+        proceso: ["Develop a solid, contemporary identity that conveys innovation, trust and dynamism.", "Bring modern solutions that help people and businesses stand out through technology.", "A high-contrast palette and graphic resources inspired by connectivity and movement."],
+        bajada: "LED technology",
+        texto: [
+          "Somos FANS is a brand specializing in innovative products and LED technology for shops, vehicles and everyday use. It aims to bring modern, functional and accessible solutions that help people and businesses stand out through technology.",
+          "The challenge was to develop a solid, contemporary visual identity that conveys innovation, trust and energy, through a modern aesthetic, a high-contrast palette and graphic elements inspired by connectivity and movement."
+        ]
+      }
+    };
+    (D.proyectos || []).forEach((p) => Object.assign(p, proyectos[p.slug] || {}));
+    (D.videos || []).forEach((v) => { v.titulo = t(v.titulo); });
+
+    /* ---------- Textos fijos de la página ---------- */
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement && n.parentElement.closest("script, style, svg") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+    });
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach((n) => {
+      const raw = n.nodeValue, key = raw.trim();
+      if (!key || EN[key] === undefined) return;
+      const lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
+      n.nodeValue = lead + EN[key] + trail;
+    });
+    document.querySelectorAll("[aria-label], [alt]").forEach((el) => {
+      ["aria-label", "alt"].forEach((a) => { const v = el.getAttribute(a); if (v && EN[v] !== undefined) el.setAttribute(a, EN[v]); });
+    });
+    document.title = t(document.title);
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.content = t(md.content);
+  }
+
+  /* ---------- Selector ES / EN ---------- */
+  const links = document.querySelector(".nav__links");
+  if (links) {
+    const b = document.createElement("button");
+    b.className = "lang";
+    b.type = "button";
+    b.setAttribute("aria-label", t("Cambiar idioma"));
+    b.dataset.lang = lang;
+    b.innerHTML = `<span class="lang__knob" aria-hidden="true"></span><span class="lang__opt" lang="en">EN</span><span class="lang__opt" lang="es">ES</span>`;
+    // va al lado del link "Aluna", con un poco de aire
+    const alunaLink = [...links.querySelectorAll("a")].find((x) => /aluna\.html/.test(x.getAttribute("href") || ""));
+    if (alunaLink) alunaLink.after(b); else links.insertBefore(b, links.querySelector(".btn"));
+    b.addEventListener("click", () => {
+      const next = lang === "en" ? "es" : "en";
+      b.dataset.lang = next;
+      try {
+        localStorage.setItem("aluna-lang", next);
+        sessionStorage.setItem("aluna-scroll", String(scrollY));
+        sessionStorage.setItem("aluna-intro", "1");
+      } catch (e) {}
+      document.body.classList.add("is-switching");
+      setTimeout(() => location.reload(), 420);
+    });
+  }
+
+  // Al volver de un cambio de idioma, se retoma en el mismo lugar de la página
+  let y = null;
+  try { y = sessionStorage.getItem("aluna-scroll"); sessionStorage.removeItem("aluna-scroll"); } catch (e) {}
+  if (y !== null) {
+    window.ALUNA.langSwitch = true;
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    addEventListener("load", () => {
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+      scrollTo(0, +y);
+    });
+  }
+})();

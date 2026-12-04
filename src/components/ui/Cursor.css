@@ -1,0 +1,73 @@
+.cursor {
+  --c: var(--syna-noche);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.cursor[data-tone='light'] {
+  --c: var(--syna-blanco);
+}
+.cursor.is-visible {
+  opacity: 1;
+}
+
+.cursor__dot,
+.cursor__ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+}
+
+.cursor__dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--c);
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.cursor__ring {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  display: grid;
+  place-items: center;
+}
+.cursor__ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: var(--stroke) solid var(--c);
+  transition:
+    transform var(--dur-short) var(--ease-thread),
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+.cursor[data-state='hover'] .cursor__ring::before {
+  transform: scale(1.6);
+}
+.cursor[data-state='label'] .cursor__ring::before {
+  transform: scale(2.6);
+  background: var(--syna-azul);
+  border-color: var(--syna-azul);
+}
+.cursor.is-down .cursor__ring::before {
+  transform: scale(0.8);
+}
+
+.cursor__label {
+  position: relative;
+  font-family: var(--font-condensed);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-condensed);
+  text-transform: uppercase;
+  color: var(--syna-blanco);
+  white-space: nowrap;
+}

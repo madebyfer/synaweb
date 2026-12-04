@@ -1,0 +1,16 @@
+import { useSyncExternalStore } from 'react'
+
+const QUERY = '(prefers-reduced-motion: reduce)'
+
+function subscribe(cb: () => void) {
+  const mq = window.matchMedia(QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+
+export const prefersReducedMotion = () => window.matchMedia(QUERY).matches
+
+/** true si el usuario pidió reducir el movimiento. Reactivo a cambios del sistema. */
+export function useReducedMotion() {
+  return useSyncExternalStore(subscribe, prefersReducedMotion, () => false)
+}

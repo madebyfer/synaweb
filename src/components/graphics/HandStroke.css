@@ -1,0 +1,11 @@
+.hand {
+  pointer-events: none;
+}
+.hand path {
+  fill: none;
+  stroke: var(--stroke-hand);
+  stroke-width: var(--hand-width, 5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

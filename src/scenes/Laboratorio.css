@@ -1,0 +1,226 @@
+.lab {
+  position: relative;
+  z-index: var(--z-content);
+  height: 100svh;
+  color: var(--ink);
+  overflow: clip;
+}
+
+.lab__head {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--space-9) + var(--space-2));
+  left: var(--gutter);
+  right: var(--gutter);
+  display: grid;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+.lab__head .label {
+  color: var(--muted);
+}
+.lab__title {
+  font-size: clamp(2rem, 0.9rem + 3.1vw, 4rem);
+}
+.lab__title > span {
+  display: block;
+}
+.lab__note {
+  max-width: var(--measure);
+  font-weight: 500;
+  color: var(--syna-cielo);
+}
+
+/* ---- Túnel CSS 3D ---- */
+.lab__viewport {
+  position: absolute;
+  inset: 0;
+  perspective: 1000px;
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+}
+.lab__world {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.lab__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(240px, 26vw, 400px);
+  display: grid;
+  gap: var(--space-3);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.lab__media {
+  outline: var(--stroke) solid var(--syna-blanco);
+  outline-offset: 6px;
+}
+.lab__media .poster__art {
+  transition: transform var(--dur-long) var(--ease-out);
+}
+@media (hover: hover) {
+  .lab__card:hover .poster__art {
+    transform: scale(1.08) rotate(-2deg);
+  }
+}
+
+.lab__caption {
+  opacity: var(--cap, 1);
+  display: grid;
+  gap: var(--space-1);
+}
+.lab__kind {
+  display: inline-flex;
+  gap: var(--space-2);
+  font-size: var(--fs-pill);
+  color: var(--syna-cielo);
+}
+.lab__kind span {
+  color: var(--syna-azul);
+}
+/* tipo de pieza (Concepto/Demo/Experimento/Sistema): siempre visible, el contenido es demostrativo */
+.lab__type {
+  font-style: normal;
+  margin-left: var(--space-1);
+  padding: 0 0.45em;
+  border: var(--stroke) solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: 0.75em;
+  line-height: 1.5;
+}
+.lab__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(1.125rem, 0.8rem + 0.9vw, 1.6rem);
+  line-height: 1;
+}
+.lab__summary {
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  line-height: 1.4;
+  max-width: 34ch;
+}
+.lab__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.lab__tags li {
+  padding: 0.2em 0.6em;
+  border: var(--stroke) solid var(--syna-cielo);
+  border-radius: var(--radius-pill);
+  color: var(--syna-cielo);
+  font-size: 0.6875rem;
+}
+
+.lab__debris {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 160px;
+  height: 60px;
+  --stroke-hand: var(--syna-azul);
+  --hand-width: 4;
+  backface-visibility: hidden;
+}
+
+.lab__finale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font-size: 22vw;
+  white-space: nowrap;
+  --outline: var(--syna-azul);
+  -webkit-text-stroke-width: 4px;
+}
+
+/* ---- HUD ---- */
+.lab__hud {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: var(--space-5);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+.lab__hud-n {
+  font-size: var(--fs-condensed);
+  line-height: 1;
+}
+.lab__hud-total {
+  color: var(--muted);
+  font-size: 0.5em;
+}
+.lab__hud-bar {
+  height: var(--stroke);
+  background: var(--syna-gris);
+}
+.lab__hud-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--syna-azul);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.lab__hud-t {
+  color: var(--syna-cielo);
+  text-align: right;
+}
+
+@media (max-width: 899px) {
+  .lab__card {
+    width: min(64vw, 300px);
+  }
+  .lab__hud-t {
+    display: none;
+  }
+}
+
+/* ---- Movimiento reducido: galería plana ---- */
+@media (prefers-reduced-motion: reduce) {
+  .lab {
+    height: auto;
+    padding: var(--space-10) var(--gutter) var(--space-7);
+  }
+  .lab__head {
+    position: static;
+    margin-bottom: var(--space-7);
+  }
+  .lab__viewport,
+  .lab__world {
+    position: static;
+    perspective: none;
+    transform: none !important;
+    width: auto;
+    height: auto;
+  }
+  .lab__world {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-6);
+  }
+  .lab__card {
+    position: static;
+    width: auto;
+    transform: none !important;
+  }
+  .lab__debris,
+  .lab__finale,
+  .lab__hud {
+    display: none;
+  }
+}

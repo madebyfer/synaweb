@@ -1,0 +1,7 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-stage);
+  background: var(--syna-azul);
+  pointer-events: none;
+}

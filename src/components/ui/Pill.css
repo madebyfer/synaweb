@@ -1,0 +1,66 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.5rem;
+  padding: 0.35em 1.1em;
+  border: var(--stroke) solid currentColor;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-condensed);
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  letter-spacing: var(--tracking-condensed);
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+  /* Sin transición de `transform` aquí: GSAP anima pastillas (entradas) y una transición CSS
+     sobre la misma propiedad le hace leer valores intermedios. Solo «bloque» la necesita. */
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.pill--azul {
+  background: var(--syna-azul);
+  border-color: var(--syna-azul);
+  color: var(--syna-blanco);
+}
+.pill--blanco {
+  background: var(--syna-blanco);
+  border-color: var(--syna-blanco);
+  color: var(--syna-noche);
+}
+.pill--contorno {
+  background: transparent;
+  color: var(--ink);
+}
+.pill--bloque {
+  background: var(--syna-blanco);
+  border-color: var(--syna-noche);
+  color: var(--syna-noche);
+  box-shadow: var(--shadow-bloque);
+  transition:
+    box-shadow var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+/* Interacción (cuando la pastilla es un botón o enlace) */
+button.pill:hover,
+a.pill:hover,
+button.pill:focus-visible,
+a.pill:focus-visible {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+button.pill--bloque:hover,
+a.pill--bloque:hover {
+  background: var(--syna-blanco);
+  color: var(--syna-noche);
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 var(--syna-noche);
+}
+button.pill--bloque:active {
+  transform: translate(5px, 5px);
+  box-shadow: none;
+}

@@ -1,0 +1,83 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  background: var(--syna-papel);
+  color: var(--syna-noche);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--gutter);
+  overflow: hidden;
+}
+
+.intro__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Cifra en condensada; azul oscuro porque es texto chico sobre papel (manual › 3) */
+.intro__count {
+  font-size: var(--fs-condensed);
+  font-variant-numeric: tabular-nums;
+  color: var(--syna-azul-oscuro);
+}
+
+.intro__center {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro__logo {
+  width: clamp(240px, 46vw, 600px);
+  height: auto;
+  will-change: transform;
+}
+
+.intro__underline {
+  width: clamp(140px, 26vw, 340px);
+  height: clamp(18px, 2.6vw, 32px);
+  margin-top: calc(var(--space-2) * -1);
+  --hand-width: 4;
+  --stroke-hand: var(--syna-azul);
+}
+
+/* El azul que florece desde el logo */
+.intro__bloom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300vmax;
+  height: 300vmax;
+  margin: -150vmax 0 0 -150vmax;
+  border-radius: 50%;
+  background: var(--syna-azul);
+  z-index: 1;
+  will-change: transform;
+}
+
+.intro__meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  overflow: hidden;
+  color: var(--syna-gris);
+}
+.intro__meta > * {
+  display: block;
+}
+
+@media (max-width: 639px) {
+  .intro__meta {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}

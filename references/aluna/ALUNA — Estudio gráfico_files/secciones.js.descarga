@@ -1,0 +1,239 @@
+/* Secciones: títulos que aparecen desde abajo, redes sociales, videos y testimonios. */
+(() => {
+  const D = window.ALUNA, reduce = D.reduce;
+  const $ = (s) => document.querySelector(s);
+  const iso = D.logoSVG.iso;
+
+  // Espacio de ejemplo mientras no haya contenido cargado
+  const placeholder = (ratio, i) => `
+    <figure class="ph ph--${ratio}">
+      <svg viewBox="280 150 295 290" aria-hidden="true">${iso}</svg>
+      <figcaption class="label">${ratio === "post" ? t("Publicación") : ratio === "story" ? t("Historia") : "Video"} ${String(i + 1).padStart(2, "0")}</figcaption>
+    </figure>`;
+
+  /* ---------- Redes sociales ---------- */
+  const R = D.redes || { publicaciones: [], historias: [] };
+  /* Publicaciones e historias: una pila de placas por marca. Al tocar la pila, la de arriba se va
+     (las publicaciones salen volando, las historias suben como al deslizar una historia) y aparece otra de la misma marca. */
+  const ORDER = ["GB Odontología", "Somos Fans", "PULP", "Smart Rider"];
+  const COLORS = R.colores || {};
+  const byBrand = (list) => {
+    const groups = [];
+    list.forEach((p) => {
+      let g = groups.find((x) => x.marca === p.marca);
+      if (!g) groups.push((g = { marca: p.marca, posts: [] }));
+      g.posts.push(p); // un carrusel es una sola placa que se desliza
+    });
+    return groups.sort((a, b) => (ORDER.indexOf(a.marca) + 1 || 99) - (ORDER.indexOf(b.marca) + 1 || 99));
+  };
+  const ROT = [0, -5, 4.5, -2.5, 3];
+  const SHIFT = [[0, 0], [-10, 8], [12, 14], [-6, 20], [8, 24]];
+  const pose = (k) => {
+    const v = Math.min(k, ROT.length - 1);
+    return { rotate: ROT[v], x: SHIFT[v][0], y: SHIFT[v][1], yPercent: 0, scale: 1 - v * .03, autoAlpha: k < ROT.length ? 1 : 0, zIndex: 100 - k };
+  };
+  const plate = (p, g, k, kind) => p.carrusel
+    ? `<span class="pstack__card is-car" data-car>
+        <span class="pcar__view"><span class="pcar__track">${p.carrusel.map((src, j) => `<img src="${src}" alt="${g.marca}, ${t("Carrusel")} ${j + 1} / ${p.carrusel.length}" loading="eager" decoding="async" draggable="false">`).join("")}</span></span>
+        <span class="pcar__foot"><span class="pcar__dots">${p.carrusel.map((_, j) => `<i${j ? "" : ' class="on"'}></i>`).join("")}</span><span class="pcar__hint label">${t("Deslizá")} ⟷</span></span>
+      </span>`
+    : `<span class="pstack__card"><img src="${p.src}" alt="${t(kind === "story" ? "Historia para" : "Publicación para")} ${g.marca}" loading="${k < 3 ? "eager" : "lazy"}" decoding="async" draggable="false"></span>`;
+
+  const shuffleIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13M3.5 13.5 7 17l3.5-3.5M17 20V7M13.5 10.5 17 7l3.5 3.5"/></svg>`;
+  const hint = document.createElement("div");
+  hint.className = "shuf"; hint.setAttribute("aria-hidden", "true"); hint.innerHTML = shuffleIcon;
+  document.body.append(hint);
+  const canHover = matchMedia("(hover: hover)").matches;
+  const hx = gsap.quickTo(hint, "x", { duration: .3, ease: "power3" }), hy = gsap.quickTo(hint, "y", { duration: .3, ease: "power3" });
+  gsap.set(hint, { xPercent: -50, yPercent: -50, scale: 0 });
+
+  const mountStacks = (root, list, kind) => {
+    const groups = byBrand(list);
+    root.innerHTML = groups.map((g, gi) => `
+      <figure class="pstack${kind === "story" ? " pstack--story" : ""}" data-g="${gi}" style="--brand:${COLORS[g.marca] || "var(--marron)"}">
+        <div class="pstack__deck" role="button" tabindex="0" aria-label="${t(kind === "story" ? "Ver otra historia de" : "Ver otra publicación de")} ${g.marca}">
+          ${g.posts.map((p, k) => plate(p, g, k, kind)).join("")}
+        </div>
+        <figcaption><b>${g.marca}</b><span class="pstack__count label"><span class="pstack__n">1</span> / ${g.posts.length}</span></figcaption>
+      </figure>`).join("");
+
+    root.querySelectorAll(".pstack").forEach((st) => {
+      const deck = st.querySelector(".pstack__deck"), n = st.querySelector(".pstack__n");
+      const cards = [...deck.querySelectorAll(".pstack__card")];
+      let order = cards.map((_, k) => k), shown = 0, busy = false, dragged = false;
+      const place = () => order.forEach((ci, k) => gsap.set(cards[ci], pose(k)));
+      place();
+      if (!reduce) {
+        // Al llegar a la sección, las placas caen una sobre otra
+        gsap.set(cards, { autoAlpha: 0 });
+        ScrollTrigger.create({ trigger: st, start: "top 82%", once: true, onEnter: () => {
+          [...order].reverse().forEach((ci, r) => {
+            const k = order.length - 1 - r;
+            if (k >= ROT.length) return;
+            gsap.fromTo(cards[ci], { y: -160, rotate: pose(k).rotate - 14, autoAlpha: 0 },
+              { ...pose(k), duration: .9, delay: (+st.dataset.g) * .12 + r * .07, ease: "back.out(1.4)" });
+          });
+        } });
+      }
+      const shuffle = () => {
+        if (busy || cards.length < 2) return;
+        busy = true;
+        const top = cards[order[0]];
+        order = [...order.slice(1), order[0]];
+        shown = (shown + 1) % cards.length; n.textContent = shown + 1;
+        if (reduce) { place(); busy = false; return; }
+        const back = pose(order.length - 1);
+        // publicación: sale volando girada · historia: sube derecha, como cuando pasás una historia
+        const out = kind === "story"
+          ? { yPercent: -120, rotate: 0, autoAlpha: 0, duration: .5, ease: "power3.in" }
+          : { yPercent: -70, rotate: (Math.random() < .5 ? -1 : 1) * 14, autoAlpha: 0, duration: .42, ease: "power2.in" };
+        gsap.timeline({ onComplete: () => (busy = false) })
+          .to(top, out)
+          .set(top, { ...back, autoAlpha: 0 })
+          .to(top, { autoAlpha: back.autoAlpha, duration: .35, ease: "power1.out" });
+        order.slice(0, -1).forEach((ci, k) => gsap.to(cards[ci], { ...pose(k), duration: .55, delay: .1, ease: "back.out(1.5)", overwrite: "auto" }));
+        gsap.fromTo(hint, { rotate: 0 }, { rotate: 180, duration: .5, ease: "power3.out" });
+      };
+      deck.addEventListener("click", () => { if (dragged) { dragged = false; return; } shuffle(); });
+      deck.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); shuffle(); } });
+
+      // en las historias también se puede deslizar el dedo hacia arriba para pasar a la siguiente
+      if (kind === "story") {
+        let y0 = null;
+        deck.addEventListener("pointerdown", (e) => { y0 = e.clientY; });
+        deck.addEventListener("pointerup", (e) => { if (y0 !== null && y0 - e.clientY > 40) { dragged = true; shuffle(); } y0 = null; });
+        deck.style.touchAction = "pan-x";
+      }
+
+      // Carrusel dentro de una placa: se desliza con el dedo o arrastrando el mouse
+      st.querySelectorAll("[data-car]").forEach((c) => {
+        const track = c.querySelector(".pcar__track"), dots = [...c.querySelectorAll(".pcar__dots i")], view = c.querySelector(".pcar__view");
+        const total = dots.length; let i = 0, x0 = null, dx = 0;
+        const go = (k) => {
+          i = Math.max(0, Math.min(total - 1, k));
+          gsap.to(track, { xPercent: -i * 100, x: 0, duration: .5, ease: "power3.out" });
+          dots.forEach((d, j) => d.classList.toggle("on", j === i));
+        };
+        view.addEventListener("pointerdown", (e) => {
+          if (cards[order[0]] !== c) return; // solo la placa de arriba
+          x0 = e.clientX; dx = 0; try { view.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        view.addEventListener("pointermove", (e) => {
+          if (x0 === null) return;
+          dx = e.clientX - x0;
+          if (Math.abs(dx) > 6) gsap.set(track, { xPercent: -i * 100, x: dx * .9 });
+        });
+        const end = () => {
+          if (x0 === null) return;
+          x0 = null;
+          if (Math.abs(dx) > 6) dragged = true; // fue un deslizamiento, no un toque
+          if (dx < -40) go(i + 1); else if (dx > 40) go(i - 1); else go(i);
+        };
+        view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end);
+      });
+
+      if (canHover) {
+        deck.addEventListener("pointerenter", (e) => { gsap.set(hint, { x: e.clientX, y: e.clientY }); gsap.to(hint, { scale: 1, duration: .35, ease: "back.out(2)" }); });
+        deck.addEventListener("pointermove", (e) => { hx(e.clientX); hy(e.clientY); });
+        deck.addEventListener("pointerleave", () => gsap.to(hint, { scale: 0, duration: .25, ease: "power2.in" }));
+      }
+    });
+  };
+
+  if (R.publicaciones.length) mountStacks($("#socialPosts"), R.publicaciones, "post");
+  else $("#socialPosts").innerHTML = Array(3).fill(null).map((_, i) => placeholder("post", i)).join("");
+  if (R.historias.length) mountStacks($("#socialStories"), R.historias, "story");
+  else { document.querySelectorAll(".social__label")[1].hidden = true; $("#socialStories").hidden = true; }
+
+  if (!reduce) {
+    // Entran desde el costado derecho y se acomodan en su lugar, fila por fila (lo usan los videos)
+    const fromRight = (sel) => {
+      gsap.set(sel, { x: () => innerWidth * .55, rotate: 7, opacity: 0 });
+      ScrollTrigger.batch(sel, {
+        start: "top 92%", once: true,
+        onEnter: (els) => gsap.to(els, { x: 0, rotate: 0, opacity: 1, duration: 1.2, stagger: .12, ease: "power4.out", overwrite: true })
+      });
+    };
+    window.__fromRight = fromRight;
+  }
+
+  /* ---------- Videos ---------- */
+  const V = D.videos || [];
+  const grid = $("#videoGrid");
+  grid.innerHTML = (V.length ? V : Array(4).fill(null)).map((v, i) => v
+    ? `<button class="vcard" data-i="${i}" aria-label="${t("Ver video")} ${v.titulo || i + 1}">
+         <video src="${v.src}" ${v.poster ? `poster="${v.poster}"` : ""} muted loop playsinline preload="metadata"></video>
+         <span class="vcard__play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M5 3l10 6-10 6z" fill="currentColor"/></svg></span>
+         <span class="vcard__info"><b>${v.titulo || ""}</b><span class="label">${v.marca || ""}</span></span>
+       </button>`
+    : placeholder("video", i)).join("");
+
+  // Los videos se reproducen en silencio cuando están en pantalla
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const vid = e.target; e.isIntersecting && !reduce ? vid.play().catch(() => {}) : vid.pause(); }), { threshold: .4 });
+  grid.querySelectorAll("video").forEach((v) => io.observe(v));
+  if (!reduce) window.__fromRight("#videoGrid > *");
+
+  // Al tocar un video se abre grande y con sonido
+  const box = $("#vbox"), bv = $("#vboxVideo");
+  grid.addEventListener("click", (e) => {
+    const c = e.target.closest(".vcard"); if (!c) return;
+    const v = V[+c.dataset.i];
+    bv.src = v.src; if (v.poster) bv.poster = v.poster;
+    box.hidden = false; document.body.style.overflow = "hidden";
+    bv.play().catch(() => {});
+    $("#vboxClose").focus();
+  });
+  const closeBox = () => { bv.pause(); box.hidden = true; document.body.style.overflow = ""; };
+  $("#vboxClose").addEventListener("click", closeBox);
+  box.addEventListener("click", (e) => { if (e.target === box) closeBox(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) closeBox(); });
+
+  /* ---------- Testimonios: sellos ondulados superpuestos que giran al pasar el mouse ---------- */
+  const T = D.testimonios || [];
+  // Forma de las placas (Placas.svg de Agos)
+  const scallop = "M237.862,71.052c29.069-32.488,81.181,1.003,63.704,40.94c42.018-11.615,67.752,44.733,31.457,68.882c41.628,12.945,32.812,74.261-10.776,74.954c28.02,33.396-12.546,80.212-49.589,57.229c5.517,43.244-53.92,60.696-72.658,21.334c-18.738,39.362-78.175,21.91-72.657-21.334c-37.044,22.983-77.61-23.833-49.59-57.229c-43.588-.693-52.404-62.009-10.776-74.954c-36.295-24.149-10.561-80.497,31.457-68.882c-17.477-39.937,34.635-73.428,63.703-40.94C169.027,28.006,230.973,28.006,237.862,71.052Z";
+  // De claro a oscuro, siempre con colores de la marca
+  const tones = [
+    ["var(--beige)", "var(--marron)"],
+    ["var(--rosa-fuerte)", "var(--beige)"],
+    ["color-mix(in srgb, var(--rosa-fuerte) 50%, var(--marron))", "var(--beige)"],
+    ["var(--marron)", "var(--rosa)"]
+  ];
+  const tilt = [-7, 5, -4, 6, -6, 4];
+  $("#testiStack").innerHTML = T.map((t, i) => {
+    const [bg, fg] = tones[Math.min(tones.length - 1, Math.round((i / Math.max(1, T.length - 1)) * (tones.length - 1)))];
+    return `
+    <li class="tseal" style="--bg:${bg};--fg:${fg};--tilt:${tilt[i % tilt.length]}deg;z-index:${i + 1}">
+      <figure class="tseal__in">
+        <svg class="tseal__shape" viewBox="38 37 324 324" aria-hidden="true"><path d="${scallop}"/></svg>
+        <div class="tseal__body">
+          <span class="tseal__q" aria-hidden="true">“</span>
+          <blockquote${t.texto.length > 120 ? ' class="is-long"' : ""}>${t.texto}</blockquote>
+          <figcaption><span class="tseal__by">${t.nombre ? t.marca : "Cliente"}</span><b>${t.nombre || t.marca}</b></figcaption>
+        </div>
+      </figure>
+    </li>`;
+  }).join("");
+
+  const seals = [...document.querySelectorAll(".tseal")];
+  if (!reduce) {
+    // Entrada: aparecen girando, uno detrás del otro
+    gsap.from(seals.map((s) => s.firstElementChild), {
+      scale: .4, rotate: -90, opacity: 0, duration: 1.1, ease: "back.out(1.6)", stagger: .12,
+      scrollTrigger: { trigger: "#testiStack", start: "top 80%" }
+    });
+    // Al pasar el mouse: gira, crece un poco y pasa adelante
+    if (matchMedia("(hover: hover)").matches) seals.forEach((s, i) => {
+      const inner = s.firstElementChild;
+      s.addEventListener("pointerenter", () => {
+        s.style.zIndex = 20;
+        gsap.to(inner, { rotate: -28, scale: 1.08, duration: .9, ease: "elastic.out(1, .55)", overwrite: "auto" });
+      });
+      s.addEventListener("pointerleave", () => {
+        gsap.to(inner, { rotate: 0, scale: 1, duration: .9, ease: "elastic.out(1, .6)", overwrite: "auto",
+          onComplete: () => (s.style.zIndex = i + 1) });
+        s.style.zIndex = 10;
+      });
+    });
+  }
+})();

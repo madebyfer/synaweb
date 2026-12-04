@@ -1,0 +1,208 @@
+.mfw {
+  position: relative;
+  z-index: var(--z-content);
+  height: 100svh;
+  min-height: 560px;
+  color: var(--ink);
+  overflow: clip;
+}
+
+/* ---- «?» gigante de fondo ---- */
+.mfw__q {
+  position: absolute;
+  right: -4vw;
+  top: 50%;
+  margin-top: -0.55em;
+  font-size: clamp(18rem, 10rem + 30vw, 46rem);
+  line-height: 1;
+  --outline: var(--syna-azul);
+  -webkit-text-stroke-width: 3px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---- Contenido ---- */
+.mfw__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 0.6fr auto auto auto 1fr;
+  column-gap: var(--space-5);
+  padding: calc(var(--space-9) + var(--space-2)) var(--gutter) var(--space-6);
+}
+.mfw__label {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  overflow: clip;
+  margin-bottom: var(--space-4);
+  color: var(--muted);
+}
+.mfw__label > span {
+  display: inline-block;
+}
+.mfw__title {
+  grid-column: 1 / span 9;
+  grid-row: 3;
+  font-size: clamp(2rem, 0.7rem + 3.7vw, 4.6rem);
+}
+.mfw__title > span {
+  display: block;
+}
+.mfw__accent {
+  grid-column: 1 / span 8;
+  grid-row: 4;
+  margin-top: var(--space-5);
+  font-size: clamp(1.6rem, 0.9rem + 2.2vw, 3.2rem);
+  font-style: italic;
+}
+/* párrafos bajo la frase destacada, en dos columnas: el «?» queda libre a la derecha */
+.mfw__body {
+  grid-column: 1 / span 8;
+  grid-row: 5;
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--measure)));
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  font-weight: 500;
+}
+
+/* trazos a mano sobre palabras */
+.mfw__mark {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.mfw__mark .hand {
+  position: absolute;
+  overflow: visible;
+}
+.mfw__mark--strike .hand {
+  left: -3%;
+  width: 106%;
+  top: 30%;
+  height: 0.4em;
+  --hand-width: 6;
+}
+.mfw__mark--circle .hand {
+  left: -10%;
+  width: 120%;
+  top: -14%;
+  height: 130%;
+  --hand-width: 4;
+}
+
+/* ---- El muro ---- */
+.mfw__wall {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  perspective: 1400px;
+  /* sin fondo propio: cada baldosa que cae descubre lo que hay debajo */
+}
+.mfw__tile {
+  position: relative;
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+/* la cara inclinable vive en un hijo: el hover usa CSS, el padre lo anima GSAP */
+.mfw__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.45rem;
+  padding: 0 clamp(0.6rem, 1.2vw, 1.25rem);
+  background: var(--syna-papel);
+  border: 0.5px solid var(--syna-gris-claro);
+  transition: transform var(--dur-short) var(--ease-thread);
+}
+@media (hover: hover) {
+  .mfw__tile:hover .mfw__face {
+    transform: rotateX(14deg) translateZ(10px);
+  }
+}
+.mfw__box {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1.5px solid var(--syna-gris);
+}
+.mfw__wall-text {
+  font-size: clamp(0.7rem, 0.55rem + 0.45vw, 0.95rem);
+  color: var(--syna-gris);
+}
+/* líneas = gráfico (gris claro permitido solo como línea) */
+.mfw__rule {
+  width: 80%;
+  height: 2px;
+  background: var(--syna-gris-claro);
+}
+.mfw__rule--short {
+  width: 45%;
+}
+
+.mfw__tile--seed {
+  z-index: 1;
+  transform: rotate(-6deg);
+}
+.mfw__tile--seed .mfw__face {
+  background: var(--syna-azul);
+  border-color: var(--syna-azul);
+  justify-items: center;
+}
+.mfw__seed {
+  font-size: clamp(1rem, 0.7rem + 1vw, 1.6rem);
+  color: var(--syna-blanco);
+}
+
+@media (max-width: 899px) {
+  .mfw__wall {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+  }
+  .mfw__face {
+    gap: 0.3rem;
+  }
+  .mfw__box {
+    display: none;
+  }
+  .mfw__title,
+  .mfw__accent,
+  .mfw__body {
+    grid-column: 1 / -1;
+  }
+  .mfw__body {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    font-size: 0.9375rem;
+  }
+  .mfw__content {
+    grid-template-rows: 0.5fr auto auto auto 1fr;
+  }
+  /* en móvil el «?» baja a la esquina para no cruzar el texto */
+  .mfw__q {
+    top: auto;
+    bottom: -3rem;
+    margin-top: 0;
+    right: -6vw;
+    font-size: 14rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mfw {
+    height: auto;
+  }
+  .mfw__wall {
+    display: none;
+  }
+}

@@ -1,0 +1,248 @@
+.svc {
+  position: relative;
+  z-index: var(--z-content);
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: calc(var(--space-9) + var(--space-2)) var(--gutter) var(--space-5);
+  color: var(--ink);
+  overflow: clip;
+  --pw: min(86vw, 1000px);
+  --ph: min(64svh, 600px);
+}
+
+.svc__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  color: var(--muted);
+}
+.svc__counter {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--fs-pill);
+  color: var(--ink);
+}
+.svc__counter-total {
+  color: var(--muted);
+}
+.svc__counter-label {
+  margin-left: var(--space-3);
+  color: var(--ink-blue);
+}
+
+/* ---- Prisma CSS 3D ---- */
+.prism {
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+  perspective-origin: 50% 45%;
+}
+.prism__lean,
+.prism__tilt {
+  transform-style: preserve-3d;
+}
+.prism__body {
+  position: relative;
+  width: var(--pw);
+  height: var(--ph);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.prism__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: var(--space-6);
+  padding: clamp(1.25rem, 3vw, 3rem);
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--stroke) solid var(--syna-noche);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.prism__face--0 { transform: rotateY(0deg) translateZ(calc(var(--pw) / 2)); background: var(--syna-blanco); }
+.prism__face--1 { transform: rotateY(90deg) translateZ(calc(var(--pw) / 2)); }
+.prism__face--2 { transform: rotateY(180deg) translateZ(calc(var(--pw) / 2)); }
+.prism__face--3 { transform: rotateY(270deg) translateZ(calc(var(--pw) / 2)); }
+
+.face__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.face__title {
+  font-size: clamp(1.75rem, 0.8rem + 3vw, 3.75rem);
+}
+.face__title > span {
+  display: block;
+}
+.face__body {
+  max-width: var(--measure);
+  font-weight: 500;
+}
+
+.face__aside {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.face__aside--split {
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.face__name {
+  font-size: clamp(1rem, 0.6rem + 1.4vw, 1.75rem);
+  color: var(--syna-azul);
+}
+.face__name + .face__name {
+  --outline: var(--syna-azul);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--syna-azul);
+}
+.face__rayitas {
+  position: absolute;
+  top: 18%;
+  right: 12%;
+  width: 3rem;
+  height: 3rem;
+}
+
+.face__emblem {
+  width: min(100%, 22rem);
+  border-radius: var(--radius-0);
+}
+
+/* Pasos: tarjeta con borde punteado (TarjetaPaso del manual) */
+.face__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: 100%;
+}
+.step {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--stroke) dashed currentColor;
+}
+.step__n {
+  font-size: var(--fs-condensed);
+  line-height: 1;
+}
+.step__t {
+  font-size: var(--fs-pill);
+}
+.step__x {
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Checklist con casillas marcadas a mano */
+.face__check {
+  display: grid;
+  gap: var(--space-3);
+  font-weight: 600;
+}
+.face__check li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.check {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.check rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.check path {
+  fill: none;
+  stroke: var(--syna-azul);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.face__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.face__circle {
+  position: absolute;
+  inset: 12% 6%;
+  width: 88%;
+  height: 76%;
+  --hand-width: 4;
+}
+.face__q {
+  font-size: clamp(6rem, 3rem + 10vw, 14rem);
+  color: var(--syna-azul);
+  line-height: 1;
+}
+
+/* ---- Móvil: una sola columna, contenido compacto ---- */
+@media (max-width: 899px) {
+  .svc {
+    --pw: 88vw;
+    --ph: min(70svh, 640px);
+  }
+  .prism__face {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: var(--space-3);
+  }
+  .face__aside {
+    display: none;
+  }
+  .face__steps {
+    grid-template-columns: 1fr;
+  }
+  .step {
+    grid-template-columns: auto auto 1fr;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+  .step__n {
+    font-size: var(--fs-pill);
+  }
+}
+
+/* ---- Movimiento reducido: caras apiladas, sin 3D ---- */
+@media (prefers-reduced-motion: reduce) {
+  .prism,
+  .prism__lean,
+  .prism__tilt,
+  .prism__body {
+    perspective: none;
+    transform: none !important;
+    transform-style: flat;
+  }
+  .prism__body {
+    height: auto;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .prism__face {
+    position: relative;
+    transform: none !important;
+    min-height: var(--ph);
+  }
+}

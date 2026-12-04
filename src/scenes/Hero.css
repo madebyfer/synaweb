@@ -1,0 +1,274 @@
+.hero {
+  position: relative;
+  z-index: var(--z-content);
+  height: 100svh;
+  min-height: 560px;
+  color: var(--ink);
+  overflow: clip;
+  /* Resaltado sobre azul: recuadro blanco, texto azul oscuro (6.0:1) */
+  --resaltado-bg: var(--syna-blanco);
+  --resaltado-ink: var(--syna-azul-oscuro);
+}
+
+/* ---- Diorama CSS 3D ---- */
+.dio {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  perspective-origin: 50% 48%;
+}
+.dio__lean {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.dio__layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.dio__layer > * {
+  pointer-events: auto;
+}
+
+/* Capa 1 · palabras gigantes en contorno, tono sobre tono (azul oscuro sobre azul) */
+.dio__layer--back {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.02em;
+  font-size: clamp(4rem, 1rem + 13vw, 15rem);
+  line-height: 0.86;
+}
+.dio__word {
+  --outline: var(--syna-azul-oscuro);
+  -webkit-text-stroke-width: 2px;
+  white-space: nowrap;
+  user-select: none;
+}
+.dio__word:nth-child(2) {
+  transform: translateX(8%);
+}
+.dio__word:nth-child(3) {
+  transform: translateX(-6%);
+}
+
+/* Capa 2 · stickers + trazos */
+/* GSAP anima .dio__sticker (y resetea la propiedad CSS rotate): la inclinación y el borde viven en .dio__paper */
+.dio__sticker {
+  position: absolute;
+  margin: 0;
+}
+.dio__paper {
+  border: clamp(6px, 0.7vw, 10px) solid var(--syna-blanco);
+  background: var(--syna-blanco);
+  rotate: var(--tilt, 0deg);
+}
+.dio__sticker--a {
+  left: 5%;
+  top: 19%;
+  width: clamp(110px, 14vw, 230px);
+  --tilt: -7deg;
+}
+.dio__sticker--b {
+  right: 7%;
+  top: 15%;
+  width: clamp(100px, 12vw, 200px);
+  --tilt: 6deg;
+}
+.dio__sticker--c {
+  right: 17%;
+  bottom: 9%;
+  width: clamp(90px, 10vw, 170px);
+  --tilt: -4deg;
+}
+
+.dio__hand {
+  position: absolute;
+  --stroke-hand: var(--syna-blanco);
+  --hand-width: 4;
+}
+.dio__hand--rayitas {
+  left: 19%;
+  top: 15%;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.dio__hand--circulo {
+  right: 4%;
+  top: 11%;
+  width: clamp(150px, 18vw, 300px);
+  height: clamp(110px, 13vw, 220px);
+  --hand-width: 3;
+}
+.dio__hand--ola {
+  left: 5%;
+  top: 55%;
+  width: clamp(160px, 16vw, 260px);
+  height: 1.6rem;
+}
+
+/* Capa 3 · logo */
+.dio__layer--logo {
+  display: grid;
+  place-items: center;
+}
+.dio__logo-fix {
+  transform-style: preserve-3d;
+  margin-top: -6svh;
+}
+.hero__logo {
+  display: block;
+  width: min(56vw, calc(52svh * 1.845), 1000px);
+  height: auto;
+}
+
+/* Capa 4 · titular */
+.dio__layer--front {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 var(--gutter) calc(var(--space-7) + var(--space-2));
+}
+.hero__copy {
+  display: grid;
+  gap: var(--space-3);
+  max-width: min(100%, 52rem);
+}
+.hero__eyebrow {
+  overflow: clip;
+}
+.hero__eyebrow > span {
+  display: inline-block;
+}
+.hero__title {
+  font-size: clamp(1.75rem, 0.6rem + 2.9vw, 3.6rem);
+}
+.hero__line {
+  display: block;
+}
+@media (min-width: 900px) {
+  .hero__line {
+    white-space: nowrap;
+  }
+}
+.hero__body {
+  max-width: 52ch;
+  font-weight: 500;
+}
+
+/* Capa 5 · sello + pastilla */
+.dio__layer--top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 var(--gutter) calc(var(--space-7) + var(--space-2));
+}
+.dio__seal {
+  position: absolute;
+  right: calc(var(--gutter) + 3%);
+  top: 44%;
+  width: clamp(110px, 11vw, 170px);
+  aspect-ratio: 1;
+}
+.dio__seal-ring {
+  width: 100%;
+  height: 100%;
+  animation: seal-spin 22s linear infinite;
+}
+.dio__seal-bg {
+  fill: var(--syna-blanco);
+}
+.dio__seal-text {
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--syna-noche);
+}
+/* El logo dentro del sello NO gira (solo el anillo de texto) */
+.dio__seal-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52%;
+  height: auto;
+  translate: -50% -50%;
+}
+@keyframes seal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* CTA: pastilla blanca (texto noche) — el único elemento lleno del primer plano */
+.hero__cta {
+  min-height: 3rem;
+  font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.35rem);
+}
+.hero__hint-arrow {
+  display: inline-block;
+  animation: bob 1.8s var(--ease-in-out) infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* ---- Móvil ---- */
+@media (max-width: 899px) {
+  .dio {
+    perspective: 900px;
+  }
+  .dio__layer--back {
+    font-size: 21vw;
+  }
+  .hero__logo {
+    width: 88vw;
+  }
+  .dio__logo-fix {
+    margin-top: -14svh;
+  }
+  .dio__sticker--a {
+    left: 4%;
+    top: 14%;
+  }
+  .dio__sticker--b {
+    right: 5%;
+    top: 12%;
+  }
+  .dio__sticker--c,
+  .dio__hand--ola,
+  .dio__hand--circulo {
+    display: none;
+  }
+  /* en móvil el sello invadiría el espacio libre del logo o el texto: se omite */
+  .dio__seal {
+    display: none;
+  }
+  .dio__layer--front {
+    padding-bottom: calc(var(--space-9) + var(--space-3));
+  }
+  .dio__layer--top {
+    justify-content: flex-start;
+    padding-bottom: var(--space-5);
+  }
+}
+
+/* ---- Movimiento reducido: diorama plano y quieto ---- */
+@media (prefers-reduced-motion: reduce) {
+  .dio,
+  .dio__lean,
+  .dio__layer {
+    perspective: none;
+    transform: none !important;
+    transform-style: flat;
+  }
+  .dio__seal-ring {
+    animation: none;
+  }
+}

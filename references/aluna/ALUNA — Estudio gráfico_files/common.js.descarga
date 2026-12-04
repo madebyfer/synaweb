@@ -1,0 +1,501 @@
+/* Funciones compartidas: logos, navegación, botones, panel "Hablemos", sonido. */
+(() => {
+  const L = window.ALUNA_LOGO, D = window.ALUNA;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.ALUNA.reduce = reduce;
+
+  const paths = (arr) => arr.map((d) => `<path d="${d}"/>`).join("");
+  // Logotipo completo (isotipo + palabra + "estudio gráfico") y solo isotipo
+  window.ALUNA.logoSVG = {
+    word: `<g fill="currentColor">${paths(L.wordmark)}${paths(L.tagline)}</g>`,
+    iso: `<g fill="currentColor"><path d="${L.iso}"/></g>`
+  };
+  window.ALUNA.logoSVG.mark = `<g fill="currentColor">${paths(L.wordmark)}</g>`; // solo "aluna", sin "estudio gráfico"
+
+  /* Pie de página: el mismo en todas las páginas (se arma acá para no repetirlo en cada HTML) */
+  const footer = document.querySelector(".footer");
+  if (footer) {
+    const tr = window.t || ((x) => x);
+    const home = /index\.html$|\/$/.test(location.pathname) ? "" : "index.html";
+    const ext = `<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg>`;
+    footer.innerHTML = `
+      <div class="footer__grid">
+        <div class="footer__intro">
+          <p class="footer__head">${tr("El registro de cómo las ideas se transforman.")}</p>
+          <a class="btn" href="#" data-talk><span class="btn__roll"><span>${tr("Hablemos")}</span><span aria-hidden="true">${tr("Hablemos")}</span></span></a>
+        </div>
+        <nav class="footer__col" aria-label="${tr("Menú")}">
+          <p class="footer__k">${tr("Menú")}</p>
+          <a class="link" href="proyectos.html">${tr("Proyectos")}</a>
+          <a class="link" href="${home}#redes">${tr("Redes sociales")}</a>
+          <a class="link" href="${home}#servicios">${tr("Servicios")}</a>
+          <a class="link" href="aluna.html">Aluna</a>
+        </nav>
+        <div class="footer__col">
+          <p class="footer__k">${tr("Redes")}</p>
+          <a class="link" data-c="instagram" target="_blank" rel="noopener">Instagram ${ext}</a>
+          <a class="link" data-c="behance" target="_blank" rel="noopener">Behance ${ext}</a>
+          <a class="link" data-c="whatsapp" target="_blank" rel="noopener">WhatsApp ${ext}</a>
+        </div>
+      </div>
+      <div class="footer__row">
+        <p>Buenos Aires,<br>Argentina</p>
+      </div>
+      <p class="footer__copy">© ${new Date().getFullYear()} Aluna — ${tr("Estudio gráfico")}</p>
+      <div class="footer__big"><svg data-logo="mark" aria-label="aluna"></svg></div>
+      <p class="footer__play" aria-hidden="true">${tr("Pasá el mouse por el logo")}</p>`;
+  }
+  document.querySelectorAll("svg[data-logo]").forEach((s) => (s.innerHTML = window.ALUNA.logoSVG[s.dataset.logo]));
+  // el logo gigante del pie se recorta justo al contorno de "aluna"
+  document.querySelectorAll('svg[data-logo="mark"]').forEach((sv) => {
+    const b = sv.firstElementChild.getBBox();
+    sv.setAttribute("viewBox", `${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}`);
+  });
+
+  // Enlaces de contacto
+  const C = D.contacto;
+  const href = { email: `mailto:${C.email}`, instagram: C.instagram, behance: C.behance, whatsapp: `https://wa.me/${C.whatsapp}` };
+  document.querySelectorAll("[data-c]").forEach((a) => (a.href = href[a.dataset.c]));
+  document.querySelectorAll("[data-c-text]").forEach((el) => (el.textContent = C[el.dataset.cText]));
+
+  // Cursor con el logo de cada proyecto al pasar por una portada (si no hay logo, muestra el nombre)
+  D.logoCursor = (cards) => {
+    if (!cards.length || !matchMedia("(hover: hover)").matches) return;
+    const P = D.proyectos;
+    const pc = document.createElement("div");
+    pc.className = "pcursor"; pc.setAttribute("aria-hidden", "true");
+    document.body.append(pc);
+    const qx = gsap.quickTo(pc, "x", { duration: .35, ease: "power3" });
+    const qy = gsap.quickTo(pc, "y", { duration: .35, ease: "power3" });
+    gsap.set(pc, { xPercent: -50, yPercent: -50, scale: 0 });
+    cards.forEach((c) => {
+      const p = P[+c.dataset.i];
+      c.addEventListener("pointerenter", (e) => {
+        pc.innerHTML = p.logo ? `<img src="assets/logos-proyectos/${p.logo}" alt="">` : `<span>${p.nombre}</span>`;
+        pc.classList.toggle("has-logo", !!p.logo);
+        if (p.logo) {
+          // Todos los logos ocupan la misma superficie, sin importar si son anchos o altos
+          const ar = p.logoAR || 1, area = Math.min(21000, innerWidth * 15);
+          let w = Math.sqrt(area * ar), h = w / ar;
+          if (w > 250) { w = 250; h = w / ar; }
+          if (h > 170) { h = 170; w = h * ar; }
+          pc.style.width = `${w}px`; pc.style.height = `${h}px`;
+        } else { pc.style.width = pc.style.height = ""; }
+        gsap.set(pc, { x: e.clientX, y: e.clientY });
+        gsap.to(pc, { scale: 1, rotate: -6, duration: .45, ease: "back.out(2)" });
+      });
+      c.addEventListener("pointermove", (e) => { qx(e.clientX); qy(e.clientY); });
+      c.addEventListener("pointerleave", () => gsap.to(pc, { scale: 0, rotate: 0, duration: .3, ease: "power2.in" }));
+    });
+  };
+
+  // Barra de arriba: aparece como una cápsula con el logo y se abre a lo ancho mostrando el menú
+  // Empieza como una cápsula con el isotipo; al abrirse se escribe "aluna" y aparece el resto
+  /* Menú del celular: en pantallas chicas los links se esconden y aparece un botón que abre esta lista */
+  (() => {
+    const nav = document.getElementById("nav"), links = nav && nav.querySelector(".nav__links");
+    if (!links) return;
+    const tr = window.t || ((x) => x);
+    const items = [...links.querySelectorAll("a.hide-m")];
+    if (!items.length) return;
+    const btn = document.createElement("button");
+    btn.className = "nav__menu"; btn.type = "button";
+    btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "navSheet");
+    btn.setAttribute("aria-label", tr("Abrir menú"));
+    btn.innerHTML = "<i></i><i></i>";
+    links.insertBefore(btn, links.querySelector(".btn"));
+    const sheet = document.createElement("div");
+    sheet.className = "nav-sheet"; sheet.id = "navSheet"; sheet.hidden = true;
+    sheet.innerHTML = `<nav aria-label="${tr("Menú")}">${items.map((a) => `<a href="${a.getAttribute("href")}"${a.hasAttribute("aria-current") ? ' aria-current="page"' : ""}>${a.textContent}</a>`).join("")}</nav>`;
+    // el botón "Hablemos" va adentro del menú en el celular (abre el mismo panel)
+    sheet.querySelector("nav").insertAdjacentHTML("beforeend", `<a class="nav-sheet__talk" href="#" data-talk>${tr("Hablemos")}</a>`);
+    document.body.append(sheet);
+    const set = (open) => {
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-label", tr(open ? "Cerrar menú" : "Abrir menú"));
+      nav.classList.toggle("is-menu", open);
+      if (open) { sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add("is-open")); }
+      else { sheet.classList.remove("is-open"); setTimeout(() => { if (!sheet.classList.contains("is-open")) sheet.hidden = true; }, 350); }
+    };
+    btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+    sheet.addEventListener("click", (e) => { if (e.target.closest("a") || e.target === sheet) set(false); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { set(false); btn.focus(); } });
+    // en el celular el botón de idioma (EN/ES) se muda adentro del menú para que la barra entre en pantallas chicas
+    const row = document.createElement("div"); row.className = "nav-sheet__lang";
+    row.innerHTML = `<span>${tr("Idioma")}</span>`;
+    sheet.querySelector("nav").append(row);
+    const mq = matchMedia("(max-width: 760px)");
+    const place = () => {
+      const lg = document.querySelector(".lang"); if (!lg) return;
+      if (mq.matches) row.append(lg);
+      else if (lg.parentElement === row) links.insertBefore(lg, btn);
+    };
+    place(); document.addEventListener("DOMContentLoaded", place);
+    mq.addEventListener("change", (m) => { place(); if (!m.matches) set(false); });
+  })();
+
+  D.navIn = () => {
+    const nav = document.getElementById("nav"), links = nav && nav.querySelector(".nav__links");
+    if (!links || D.reduce) return;
+    const logo = nav.querySelector(".nav__logo"), word = logo.querySelector('svg[data-logo="word"]');
+    let iso = logo.querySelector(".nav__iso");
+    if (!iso) {
+      iso = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      iso.setAttribute("class", "nav__iso"); iso.setAttribute("viewBox", "280 150 295 290"); iso.setAttribute("aria-hidden", "true");
+      iso.innerHTML = D.logoSVG.iso;
+      logo.append(iso);
+    }
+    const items = [...links.children], w = links.scrollWidth, lw = logo.offsetWidth;
+    const cs = getComputedStyle(nav), gap = cs.columnGap, padR = cs.paddingRight, padL = cs.paddingLeft;
+    const isoW = Math.round(lw * .36);
+    gsap.set(nav, { columnGap: 0, paddingRight: padL });
+    gsap.set(logo, { width: isoW });
+    gsap.set(word, { clipPath: "inset(0% 100% 0% 0%)" });
+    gsap.set(iso, { opacity: 1, scale: 1 });
+    gsap.set(links, { width: 0, overflow: "hidden" });
+    gsap.set(items, { opacity: 0, y: 10 });
+    gsap.timeline({ onComplete: () => {
+      gsap.set(links, { clearProps: "width,overflow" }); gsap.set(logo, { clearProps: "width" }); gsap.set(word, { clearProps: "clipPath" });
+      gsap.set(nav, { clearProps: "columnGap,paddingRight,transform,opacity" });
+    } })
+      // 1. aparece la cápsula con el isotipo
+      .fromTo(nav, { scale: .5, opacity: 0 }, { scale: 1, opacity: 1, duration: .7, ease: "back.out(1.8)" })
+      .from(iso, { rotate: -90, scale: .4, duration: .8, ease: "back.out(1.6)" }, "<.1")
+      // 2. se abre: el isotipo se va y se escribe "aluna" de izquierda a derecha
+      .addLabel("open", "+=.35")
+      .to(iso, { opacity: 0, scale: .6, duration: .35, ease: "power2.in" }, "open")
+      .to(logo, { width: lw, duration: 1, ease: "power4.inOut" }, "open")
+      .to(word, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "power1.inOut" }, "open+=.1")
+      .to(nav, { columnGap: gap, paddingRight: padR, duration: 1, ease: "power4.inOut" }, "open")
+      .to(links, { width: w, duration: 1, ease: "power4.inOut" }, "open")
+      .to(items, { opacity: 1, y: 0, duration: .55, stagger: .06, ease: "power3.out" }, "open+=.5");
+  };
+  if (!document.body.classList.contains("is-loading")) D.navIn();
+
+  /* Pie: el logo gigante se vuelve líquido al pasar el mouse (se ondula más cuanto más rápido se mueve el cursor) */
+  const big = document.querySelector(".footer__big svg");
+  if (big && window.gsap && window.ScrollTrigger && !D.reduce) {
+    gsap.registerPlugin(ScrollTrigger);
+    const g = big.firstElementChild;
+    // efecto líquido
+    const NS = "http://www.w3.org/2000/svg";
+    const defs = document.createElementNS(NS, "defs");
+    defs.innerHTML = `<filter id="ftLiquid" x="-5%" y="-25%" width="110%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.012" numOctaves="1" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+    big.prepend(defs);
+    const turb = defs.querySelector("feTurbulence"), disp = defs.querySelector("feDisplacementMap");
+    const fx = { s: 0, f: 0 };
+    let last = null, on = false;
+    const apply = () => {
+      disp.setAttribute("scale", fx.s.toFixed(1));
+      fx.f += .02;
+      turb.setAttribute("baseFrequency", `${(0.004 + Math.sin(fx.f) * .001).toFixed(5)} ${(0.012 + Math.cos(fx.f * 1.3) * .003).toFixed(5)}`);
+      if (fx.s < .3 && !on) { g.removeAttribute("filter"); gsap.ticker.remove(apply); }
+    };
+    const wrap = big.parentElement;
+    wrap.addEventListener("pointerenter", () => { on = true; g.setAttribute("filter", "url(#ftLiquid)"); gsap.ticker.remove(apply); gsap.ticker.add(apply); });
+    wrap.addEventListener("pointermove", (e) => {
+      if (last) {
+        const v = Math.hypot(e.clientX - last[0], e.clientY - last[1]);
+        gsap.to(fx, { s: Math.min(26, 8 + v * .7), duration: .25, overwrite: true,
+          onComplete: () => gsap.to(fx, { s: on ? 6 : 0, duration: 1.4, ease: "power2.out" }) });
+      }
+      last = [e.clientX, e.clientY];
+    });
+    wrap.addEventListener("pointerleave", () => { on = false; last = null; gsap.to(fx, { s: 0, duration: 1, ease: "power2.out", overwrite: true }); });
+  }
+
+  // Color de la navegación según la sección que está debajo
+  const nav = document.getElementById("nav");
+  const zones = [...document.querySelectorAll("[data-nav]")];
+  const updateNav = () => {
+    if (!nav) return;
+    const y = nav.offsetHeight / 2;
+    const z = zones.find((el) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    nav.classList.toggle("is-light", !!z && z.dataset.nav === "light");
+  };
+  addEventListener("scroll", updateNav, { passive: true });
+  addEventListener("resize", updateNav);
+  updateNav();
+
+  // El relleno de los botones nace desde donde está el mouse
+  document.addEventListener("pointerover", (e) => {
+    const b = e.target.closest(".btn, .contact__big");
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    b.style.setProperty("--my", `${e.clientY - r.top}px`);
+    b.style.setProperty("--grow", Math.ceil((Math.hypot(r.width, r.height) * 2) / 10));
+  });
+
+  // Panel "Hablemos": se abre como un círculo desde el botón
+  const talk = document.getElementById("talk");
+  let lastFocus = null;
+  const openTalk = (x, y) => {
+    lastFocus = document.activeElement;
+    talk.style.setProperty("--cx", `${x}px`);
+    talk.style.setProperty("--cy", `${y}px`);
+    talk.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    if (window.gsap && !reduce) {
+      gsap.fromTo(talk, { clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)`, duration: .9, ease: "power3.inOut" });
+      gsap.fromTo(talk.querySelectorAll(".tform > *, .talk__q, .talk__links li"), { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .08, delay: .35, ease: "power3.out" });
+    } else talk.style.clipPath = "none";
+    talk.querySelector("#talkClose").focus();
+  };
+  const closeTalk = () => {
+    const done = () => { talk.classList.remove("is-open"); document.body.style.overflow = ""; lastFocus && lastFocus.focus(); };
+    if (window.gsap && !reduce) gsap.to(talk, { clipPath: `circle(0px at ${talk.style.getPropertyValue("--cx")} ${talk.style.getPropertyValue("--cy")})`, duration: .7, ease: "power3.inOut", onComplete: done });
+    else done();
+  };
+  // Formulario del panel "Hablemos": al enviar abre el mail con todo escrito, listo para mandar
+  if (talk) {
+    const tr = window.t || ((x) => x);
+    const body = talk.querySelector(".talk__body");
+    const side = document.createElement("div"); side.className = "talk__side";
+    while (body.firstChild) side.append(body.firstChild);
+    const opts = D.servicios.map((x) => `<option>${tr(x.nombre)}</option>`).join("");
+    body.innerHTML = `<form class="tform" id="talkForm" novalidate>
+        <label class="sr-only" for="tfName">${tr("Tu nombre")}</label>
+        <input id="tfName" name="nombre" type="text" placeholder="${tr("Tu nombre")}" autocomplete="name" required>
+        <label class="sr-only" for="tfMail">Email</label>
+        <input id="tfMail" name="email" type="email" placeholder="Email" autocomplete="email" required>
+        <label class="sr-only" for="tfBrand">${tr("Marca / proyecto")}</label>
+        <input id="tfBrand" name="marca" type="text" placeholder="${tr("Marca / proyecto")}">
+        <label class="sr-only" for="tfWhat">${tr("¿Qué estás buscando?")}</label>
+        <div class="tform__sel"><select id="tfWhat" name="busca"><option value="">${tr("¿Qué estás buscando?")}</option>${opts}<option>${tr("Otro")}</option></select></div>
+        <label class="sr-only" for="tfMsg">${tr("Contame tu idea...")}</label>
+        <textarea id="tfMsg" name="mensaje" rows="5" placeholder="${tr("Contame tu idea...")}" required></textarea>
+        <div class="tform__foot">
+          <button class="tform__btn" type="submit">${tr("Enviar")}</button>
+          <p class="tform__note" id="tfNote" role="status"></p>
+        </div>
+      </form>`;
+    body.append(side);
+    const f = body.querySelector("#talkForm"), note = body.querySelector("#tfNote");
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(f));
+      const bad = [...f.querySelectorAll("[required]")].find((el) => !el.value.trim() || (el.type === "email" && !el.checkValidity()));
+      f.querySelectorAll("[required]").forEach((el) => el.classList.toggle("is-bad", el === bad));
+      if (bad) { note.textContent = bad.type === "email" ? tr("Revisá el email.") : tr("Completá tu nombre, email y mensaje."); bad.focus(); return; }
+      const asunto = `${tr("Consulta")}${v.busca ? " · " + v.busca : ""}${v.marca ? " · " + v.marca : ""}`;
+      const texto = [`${tr("Nombre")}: ${v.nombre}`, `Email: ${v.email}`, v.marca ? `${tr("Marca / proyecto")}: ${v.marca}` : null, v.busca ? `${tr("Busca")}: ${v.busca}` : null, "", v.mensaje].filter((x) => x !== null).join("\n");
+      location.href = `mailto:${C.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto)}`;
+      note.textContent = tr("Se abrió tu mail con el mensaje listo. Solo falta enviarlo.");
+    });
+  }
+  if (talk) {
+    document.querySelectorAll("[data-talk]").forEach((b) => b.addEventListener("click", (e) => {
+      e.preventDefault();
+      const r = b.getBoundingClientRect();
+      openTalk(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+    }));
+    talk.querySelector("#talkClose").addEventListener("click", closeTalk);
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && talk.classList.contains("is-open")) closeTalk(); });
+  }
+
+  // Cursor de la página (forma de flor de Aluna). Borde de contraste para que se vea sobre rosa.
+  if (matchMedia("(hover: hover)").matches) {
+    const FLOR = "M223.367,148.697h0s0,0,0,0c21.588-13.632,46.679,11.459,33.047,33.047h0s0,0,0,0c24.904,5.625,24.904,41.109,0,46.735h0s0,0,0,0c13.632,21.587-11.459,46.678-33.046,33.047h0s0,0,0,0c-5.626,24.903-41.11,24.903-46.735,0h0s0,0,0,0c-21.588,13.631-46.679-11.46-33.047-33.047h0s0,0,0,0c-24.904-5.626-24.904-41.11,0-46.735h0s0,0,0,0c-13.632-21.588,11.459-46.679,33.046-33.047h0s0,0,0,0C182.258,123.793,217.742,123.793,223.367,148.697Z";
+    const cur = (size, fill, stroke) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="112 112 176 176"><path d="${FLOR}" fill="${fill}" stroke="${stroke}" stroke-width="9" stroke-linejoin="round"/></svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${size / 2} ${size / 2}`;
+    };
+    const st = document.createElement("style");
+    st.textContent = `html, body { cursor: ${cur(28, "#F6CDD8", "#442F2A")}, auto; }
+      a, button, [role="button"], label, summary { cursor: ${cur(38, "#F6CDD8", "#442F2A")}, pointer; }`;
+    document.head.append(st);
+  }
+
+  // Música: si existe assets/musica.mp3 se usa ese tema; si no, se genera
+  // en el navegador un loop lo-fi suave (piano eléctrico, bajo, ritmo y vinilo).
+  const btn = document.getElementById("sound");
+  let ctx, master, on = false, audioEl = null, timer = null;
+  const tryFile = () => new Promise((res) => {
+    const a = new Audio("assets/musica.mp3");
+    a.loop = true; a.volume = 0;
+    a.addEventListener("canplay", () => res(a), { once: true });
+    a.addEventListener("error", () => res(null), { once: true });
+  });
+  const startLofi = () => {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0;
+    const warm = ctx.createBiquadFilter(); warm.type = "lowpass"; warm.frequency.value = 2400;
+    const dl = ctx.createDelay(); dl.delayTime.value = .33;
+    const fb = ctx.createGain(); fb.gain.value = .25;
+    const wet = ctx.createGain(); wet.gain.value = .22;
+    dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(warm);
+    warm.connect(master); master.connect(ctx.destination);
+    const bus = ctx.createGain(); bus.connect(warm); bus.connect(dl);
+
+    // Vinilo: ruido suave + chasquidos
+    const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * .012 + (Math.random() < .0004 ? (Math.random() - .5) * .5 : 0);
+    const vinyl = ctx.createBufferSource(); vinyl.buffer = nb; vinyl.loop = true;
+    const vf = ctx.createBiquadFilter(); vf.type = "bandpass"; vf.frequency.value = 3000;
+    vinyl.connect(vf); vf.connect(master); vinyl.start();
+
+    const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    // Piano eléctrico (síntesis FM)
+    const keys = (m, t, dur, vel) => {
+      const car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+      car.frequency.value = midi(m); mod.frequency.value = midi(m) * 2;
+      mg.gain.setValueAtTime(midi(m) * 1.4, t); mg.gain.exponentialRampToValueAtTime(midi(m) * .2, t + .6);
+      mod.connect(mg); mg.connect(car.frequency);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+      car.connect(g); g.connect(bus);
+      car.start(t); mod.start(t); car.stop(t + dur + .1); mod.stop(t + dur + .1);
+    };
+    const bass = (m, t, dur) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = midi(m);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g); g.connect(warm); o.start(t); o.stop(t + dur + .05);
+    };
+    const kick = (t) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
+      g.gain.setValueAtTime(.32, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+      o.connect(g); g.connect(warm); o.start(t); o.stop(t + .32);
+    };
+    const hat = (t, v) => {
+      const s = ctx.createBufferSource(); s.buffer = nb;
+      const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7000;
+      const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .05);
+      s.connect(f); f.connect(g); g.connect(warm); s.start(t, Math.random()); s.stop(t + .06);
+    };
+    const snare = (t) => {
+      const s = ctx.createBufferSource(); s.buffer = nb;
+      const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800;
+      const g = ctx.createGain(); g.gain.setValueAtTime(1.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
+      s.connect(f); f.connect(g); g.connect(warm); s.start(t, Math.random()); s.stop(t + .2);
+    };
+    // Progresión cálida: Fmaj9 – Em7 – Dm9 – Cmaj7 (72 bpm, con swing)
+    const prog = [
+      { b: 41, c: [57, 60, 64, 67] }, { b: 40, c: [55, 59, 62, 67] },
+      { b: 38, c: [53, 57, 60, 64] }, { b: 36, c: [55, 59, 64, 67] }
+    ];
+    const beat = 60 / 72;
+    let next = ctx.currentTime + .1, bar = 0;
+    const schedule = () => {
+      while (next < ctx.currentTime + 1.2) {
+        const ch = prog[bar % prog.length], t = next;
+        ch.c.forEach((m, k) => keys(m, t + k * .018, beat * 3.6, .05));
+        keys(ch.c[2] + 12, t + beat * 2.5, beat * 1.2, .03);
+        bass(ch.b, t, beat * 1.8); bass(ch.b + 7, t + beat * 2.5, beat * 1.2);
+        for (let q = 0; q < 4; q++) {
+          const tq = t + q * beat;
+          if (q === 0 || q === 2) kick(tq);
+          if (q === 2) kick(tq + beat * .62);
+          if (q === 1 || q === 3) snare(tq);
+          hat(tq, .5); hat(tq + beat * .62, .25);
+        }
+        next += beat * 4; bar++;
+      }
+    };
+    schedule(); timer = setInterval(schedule, 300);
+  };
+  if (btn) btn.addEventListener("click", async () => {
+    on = !on;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-pressed", on);
+    if (audioEl === null && !ctx) audioEl = (await tryFile()) || false;
+    if (audioEl) {
+      if (on) { audioEl.play(); window.gsap ? gsap.to(audioEl, { volume: .6, duration: 1 }) : (audioEl.volume = .6); }
+      else window.gsap ? gsap.to(audioEl, { volume: 0, duration: .6, onComplete: () => audioEl.pause() }) : audioEl.pause();
+      return;
+    }
+    if (!ctx) startLofi();
+    if (on) ctx.resume();
+    master.gain.setTargetAtTime(on ? .55 : 0, ctx.currentTime, .5);
+  });
+})();
+
+/* Textos que suben línea por línea desde una máscara, y títulos que cambian
+   de grosor cerca del cursor. Se arma cuando ya corrieron todos los scripts
+   de la página (así incluye los textos que ellos generan). */
+document.addEventListener("DOMContentLoaded", () => {
+  const reduce = window.ALUNA.reduce;
+  if (!window.gsap || reduce) return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  const REVEAL = ".footer__head, .about__title, .about__text, .social__label, .contact__kicker, .contact__note, .a-kicker, .a-title, .reveal";
+  const splitWords = (el) => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest(".sticker, svg, .wm") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+    });
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach((n) => {
+      if (!n.nodeValue.trim()) return;
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(part); return; }
+        const m = document.createElement("span"); m.className = "wm";
+        const i = document.createElement("span"); i.className = "wi"; i.textContent = part;
+        m.append(i); frag.append(m);
+      });
+      n.replaceWith(frag);
+    });
+    return [...el.querySelectorAll(".wi")];
+  };
+  document.querySelectorAll(REVEAL).forEach((el) => {
+    if (el.hidden || el.closest("[hidden]")) return;
+    const ws = splitWords(el);
+    if (!ws.length) return;
+    // agrupa las palabras por renglón para que suban de a una línea
+    let line = -1, lastTop = null;
+    const lines = ws.map((w) => {
+      const top = w.parentElement.getBoundingClientRect().top;
+      if (lastTop === null || Math.abs(top - lastTop) > 6) { line++; lastTop = top; }
+      return line;
+    });
+    gsap.set(el, { opacity: 1, y: 0 });
+    // dentro de [data-hold] el texto espera a que la página lo muestre (por ejemplo, después de una entrada)
+    const hold = !!el.closest("[data-hold]");
+    const tl = gsap.timeline({
+      paused: hold, scrollTrigger: hold ? undefined : { trigger: el, start: "top 88%" },
+      onComplete: () => el.classList.add("is-in")
+    });
+    el._reveal = tl;
+    ws.forEach((w, k) => tl.from(w, { yPercent: 110, opacity: .3, duration: 1, ease: "power4.out" }, lines[k] * .1));
+  });
+
+  /* Títulos y subtítulos: aparecen desenfocados y se enfocan rápido, como en el video de referencia */
+  document.querySelectorAll(".rv-title, .services__sub, .sec-sub, .work__count").forEach((el) => {
+    const head = el.closest(".sec-head, .services__head, .work__head, .feat__head") || el;
+    gsap.set(el, { filter: "blur(18px)", opacity: 0, scale: 1.03 });
+    gsap.to(el, {
+      filter: "blur(0px)", opacity: 1, scale: 1, duration: .9, ease: "power2.out",
+      delay: el.classList.contains("rv-title") ? 0 : .2, clearProps: "filter,transform",
+      scrollTrigger: { trigger: head, start: "top 72%" }
+    });
+  });
+
+  /* Títulos: cerca del cursor las letras se vuelven finas */
+  if (!matchMedia("(hover: hover)").matches) return;
+  // cargamos ya todos los grosores, así el efecto responde desde el primer pase del cursor
+  [100, 200, 300, 400, 500, 600, 700].forEach((w) => document.fonts.load(`${w} 1em Poppins`).catch(() => {}));
+  const titles = [...document.querySelectorAll(".rv-title > span")].map((sp) => {
+    sp.innerHTML = [...sp.textContent].map((c) => (c === " " ? " " : `<span class="wch" style="--w:600">${c}</span>`)).join("");
+    const chars = [...sp.querySelectorAll(".wch")];
+    return { sp, chars, set: chars.map((c) => gsap.quickTo(c, "--w", { duration: .35, ease: "power3.out" })), on: false, pos: [] };
+  });
+  const measure = (T) => { T.pos = T.chars.map((c) => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY]; }); };
+  addEventListener("pointermove", (e) => {
+    titles.forEach((T) => {
+      const r = T.sp.getBoundingClientRect(), R = parseFloat(getComputedStyle(T.sp).fontSize) * 1.6;
+      const inside = e.clientX > r.left - R && e.clientX < r.right + R && e.clientY > r.top - R && e.clientY < r.bottom + R;
+      if (inside && !T.on) { T.on = true; measure(T); }
+      if (!inside) { if (T.on) { T.on = false; T.set.forEach((f) => f(600)); } return; }
+      const px = e.clientX + scrollX, py = e.clientY + scrollY;
+      T.pos.forEach(([x, y], k) => {
+        const d = Math.min(1, Math.hypot(px - x, (py - y) * 1.4) / R);
+        T.set[k](100 + 500 * d * d);
+      });
+    });
+  }, { passive: true });
+  addEventListener("resize", () => titles.forEach((T) => T.on && measure(T)));
+});
