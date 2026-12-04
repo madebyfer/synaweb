@@ -4,3 +4,6 @@ dist
 .DS_Store
 .vite
 *.tsbuildinfo
+
+# Referencias de terceros (ALUNA): solo locales, nunca en el repo público ni en el despliegue
+references/aluna/

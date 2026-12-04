@@ -2,6 +2,10 @@ import { getAsset, type AssetId } from '../../config/assets'
 import { Poster } from './Poster'
 import './SynaAsset.css'
 
+/** Rutas del registro ('/assets/…') → con la base de despliegue ('/' en local, '/synaweb/' en Pages). */
+const withBase = (file: string) =>
+  /^(https?:)?\/\//.test(file) ? file : import.meta.env.BASE_URL + file.replace(/^\//, '')
+
 /**
  * Recurso visual reemplazable. Reserva siempre la misma caja (aspect-ratio del registro),
  * así al pasar de provisional a definitivo no cambian composición, animaciones ni layout (CLS 0).
@@ -14,7 +18,7 @@ export function SynaAsset({ id, className = '', eager = false }: { id: AssetId; 
     <div className={`asset ${className}`} style={{ aspectRatio: a.aspect }} data-asset={a.id} data-ready={a.ready}>
       {a.ready ? (
         <img
-          src={a.file}
+          src={withBase(a.file)}
           alt={a.alt}
           width={a.size[0]}
           height={a.size[1]}
